@@ -1,0 +1,4362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI 64型人格測試｜64-Type Personality Test</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (100% Self-Contained, Zero CDN Dependency)
+       ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --violet: #7c3aed;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-xl: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-2xl: 24px;
+      --radius-full: 9999px;
+      --font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    h1, h2, h3, h4, p, ul {
+      margin: 0;
+    }
+
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       2. ANIMATIONS
+       ========================================================================= */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideNext {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slidePrev {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .animate-fade { animation: fadeSlideIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-next { animation: slideNext 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-prev { animation: slidePrev 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. HEADER & STICKY NAVIGATION
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      font-weight: 500;
+      display: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .nav-pill {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-pill:hover {
+      color: var(--text-main);
+    }
+
+    .nav-pill.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .report-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* =========================================================================
+       4. LAYOUT CONTAINERS & CARDS
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .narrow-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .stack-md {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+      position: relative;
+    }
+
+    .site-footer {
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+      padding: 22px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      background: #ffffff;
+    }
+
+    /* =========================================================================
+       5. HOME VIEW
+       ========================================================================= */
+    .hero-card {
+      overflow: hidden;
+    }
+
+    .hero-glow-1, .hero-glow-2 {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(50px);
+      z-index: 0;
+    }
+
+    .hero-glow-1 {
+      width: 260px;
+      height: 260px;
+      top: -90px;
+      right: -80px;
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .hero-glow-2 {
+      width: 240px;
+      height: 240px;
+      bottom: -90px;
+      left: -80px;
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .feature-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .feature-icon.ao { background: #fef3c7; color: #b45309; }
+    .feature-icon.hc { background: #ffe4e6; color: #be123c; }
+
+    .feature-box h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .feature-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin: 24px 0 10px;
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .mode-card:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .mode-card.selected {
+      border-color: var(--primary);
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .mode-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mode-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .mode-badge.quick { background: #e0e7ff; color: #4338ca; }
+    .mode-badge.full { background: #d1fae5; color: #047857; }
+
+    .mode-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.34);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-body);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-body);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #ea580c);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .hero-footnote {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 14px;
+    }
+
+    /* Accordion */
+    .accordion-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.18s ease;
+    }
+
+    .accordion-trigger:hover {
+      background: #f8fafc;
+    }
+
+    .acc-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .acc-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .acc-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .acc-sub { font-size: 12px; color: var(--text-light); }
+
+    .acc-chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--text-light);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.28s ease;
+    }
+
+    .accordion-inner {
+      padding: 12px 22px 22px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .dim-guide-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+    }
+
+    .dim-guide-item.ao { background: #fffbeb; border-color: #fde68a; }
+    .dim-guide-item.hc { background: #fff1f2; border-color: #fecdd3; }
+    .dim-guide-item h4 { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .dim-guide-item p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* =========================================================================
+       6. QUIZ VIEW
+       ========================================================================= */
+    .progress-card {
+      padding: 16px 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-card {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quiz-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .dim-tag {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quiz-hint {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .quiz-question {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+    }
+
+    .likert-wrap {
+      margin-top: 32px;
+    }
+
+    .likert-ends {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .likert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .likert-dot {
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .likert-dot:hover { transform: scale(1.1); }
+    .likert-dot:active { transform: scale(0.94); }
+
+    .likert-dot.lg { width: 52px; height: 52px; }
+    .likert-dot.md { width: 42px; height: 42px; }
+    .likert-dot.sm { width: 34px; height: 34px; }
+
+    .likert-dot.agree-2 { border-color: #4f46e5; }
+    .likert-dot.agree-1 { border-color: #818cf8; }
+    .likert-dot.neutral { border-color: #cbd5e1; }
+    .likert-dot.disagree-1 { border-color: #fda4af; }
+    .likert-dot.disagree-2 { border-color: #f43f5e; }
+
+    .likert-dot.selected.agree-2 { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-color: #4f46e5; color: #fff; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); }
+    .likert-dot.selected.agree-1 { background: linear-gradient(135deg, #6366f1, #818cf8); border-color: #6366f1; color: #fff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+    .likert-dot.selected.neutral { background: #64748b; border-color: #64748b; color: #fff; }
+    .likert-dot.selected.disagree-1 { background: linear-gradient(135deg, #fb7185, #f43f5e); border-color: #fb7185; color: #fff; box-shadow: 0 4px 12px rgba(244, 63, 94, 0.25); }
+    .likert-dot.selected.disagree-2 { background: linear-gradient(135deg, #f43f5e, #e11d48); border-color: #e11d48; color: #fff; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32); }
+
+    .likert-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 10px;
+      gap: 4px;
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       7. RESULT VIEW & FACTION THEMES
+       ========================================================================= */
+    .faction-NT { background: linear-gradient(135deg, #6d28d9, #7c3aed, #4338ca); }
+    .faction-NF { background: linear-gradient(135deg, #059669, #0d9488, #15803d); }
+    .faction-SJ { background: linear-gradient(135deg, #2563eb, #0284c7, #4f46e5); }
+    .faction-SP { background: linear-gradient(135deg, #d97706, #ea580c, #b45309); }
+
+    .result-hero {
+      color: #ffffff;
+      border: none;
+      overflow: hidden;
+      padding: 28px;
+    }
+
+    .result-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .result-code {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 700;
+      opacity: 0.96;
+      margin-top: 6px;
+    }
+
+    .result-quote {
+      font-size: 14.5px;
+      font-style: italic;
+      opacity: 0.9;
+      max-width: 600px;
+      margin-top: 10px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .share-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+    }
+
+    .share-bar-text {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .share-bar-text strong {
+      color: var(--text-main);
+    }
+
+    .share-bar-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Spectrum Bars */
+    .spectrum-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .spectrum-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .spectrum-side {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spectrum-side.win {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .spectrum-side.lose {
+      font-weight: 500;
+      color: var(--text-light);
+    }
+
+    .spectrum-pct.win {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .spectrum-mid {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light);
+      display: none;
+    }
+
+    .spectrum-track {
+      width: 100%;
+      height: 13px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .spectrum-seg {
+      height: 100%;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spectrum-divider {
+      width: 2px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* Subtype Micro-cards */
+    .subtype-box {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .subtype-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .badge-ao-A { background: #fef3c7; color: #92400e; }
+    .badge-ao-O { background: #e0e7ff; color: #3730a3; }
+    .badge-hc-H { background: #ffe4e6; color: #9f1239; }
+    .badge-hc-C { background: #e2e8f0; color: #334155; }
+
+    /* Partner Recommendations */
+    .partner-section {
+      border-color: #fecdd3;
+      overflow: hidden;
+    }
+
+    .partner-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .partner-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #ffe4e6;
+      color: #e11d48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .partner-card {
+      text-align: left;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .partner-card:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #fda4af;
+    }
+
+    .partner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .partner-cat {
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cat-soul { background: #ffe4e6; color: #be123c; }
+    .cat-comp { background: #e0e7ff; color: #4338ca; }
+    .cat-harm { background: #d1fae5; color: #047857; }
+
+    .partner-score {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e11d48;
+    }
+
+    .partner-code {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .partner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 8px;
+    }
+
+    .partner-reason {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .partner-tip-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .partner-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    /* =========================================================================
+       8. FAKE DOOR LOCKED PRO REPORT PREVIEW (GLASSMORPHISM)
+       ========================================================================= */
+    .pro-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .pro-glow-1, .pro-glow-2 {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      pointer-events: none;
+    }
+
+    .pro-glow-1 {
+      width: 240px;
+      height: 240px;
+      top: -80px;
+      right: -70px;
+      background: rgba(99, 102, 241, 0.28);
+    }
+
+    .pro-glow-2 {
+      width: 220px;
+      height: 220px;
+      bottom: -80px;
+      left: -60px;
+      background: rgba(251, 191, 36, 0.16);
+    }
+
+    .pro-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .pro-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .pro-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .pro-code-chip {
+      padding: 3px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fcd34d;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .pro-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      max-width: 660px;
+      margin-bottom: 20px;
+    }
+
+    .pro-chap {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .pro-chap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pro-chap-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pro-chap-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pro-chap-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .pro-blur-text {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      filter: blur(4px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .pro-footer-row {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .pro-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* Bullet Lists & Career Chips */
+    .bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-body);
+    }
+
+    .bullet-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .career-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .career-chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       9. 64-TYPE DIRECTORY VIEW
+       ========================================================================= */
+    .dir-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .count-pill {
+      align-self: flex-start;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .count-pill strong {
+      color: var(--primary);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 40px 13px 42px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      padding: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-row.sub-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .filter-chip {
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .filter-chip:hover { color: var(--text-main); background: #e2e8f0; }
+    .filter-chip.active { background: #0f172a; color: #ffffff; }
+    .filter-chip.sub-active { background: var(--primary); color: #ffffff; }
+
+    .enc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .enc-card {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s ease;
+    }
+
+    .enc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+
+    .enc-stripe { height: 6px; width: 100%; }
+    .stripe-NT { background: #7c3aed; }
+    .stripe-NF { background: #10b981; }
+    .stripe-SJ { background: #2563eb; }
+    .stripe-SP { background: #f59e0b; }
+
+    .enc-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .enc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .enc-code { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .enc-group-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .gb-NT { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .gb-NF { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .gb-SJ { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .gb-SP { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+    .enc-title { font-size: 13.5px; font-weight: 700; color: var(--text-body); margin-bottom: 6px; }
+    .enc-quote {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .enc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .enc-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .enc-tag.sub {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+    }
+
+    /* =========================================================================
+       10. MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-panel {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-panel.wide { max-width: 680px; }
+    .modal-panel.narrow { max-width: 400px; }
+
+    .modal-head {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .modal-head.dark {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #ffffff;
+      border-bottom: none;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+
+    .modal-close:hover { background: #e2e8f0; }
+    .modal-close.light { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .modal-close.light:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Form Controls inside Web3Forms Modal */
+    .attached-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .attached-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .attached-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4338ca;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .attached-code {
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.16s ease;
+    }
+
+    .form-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .radio-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-pill span {
+      display: block;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .radio-pill input:checked + span {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .error-banner {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .success-box {
+      text-align: center;
+      padding: 16px 6px;
+    }
+
+    .success-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #d1fae5;
+      color: #059669;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .poster-preview-wrap {
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .poster-preview-img {
+      max-height: 62vh;
+      max-width: 100%;
+      width: auto;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      border: 2px solid #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 80;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* =========================================================================
+       11. RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .header-inner { padding: 0 24px; }
+      .brand-sub { display: block; }
+      .nav-pill { padding: 7px 14px; font-size: 13px; }
+      .lang-btn { padding: 5px 10px; font-size: 12px; }
+      .main-container { padding: 34px 24px 56px; }
+      .card { padding: 32px; }
+      .hero-title { font-size: 36px; }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .cta-row { flex-direction: row; align-items: center; }
+      .quiz-question { font-size: 23px; }
+      .likert-row { justify-content: space-around; }
+      .likert-dot.lg { width: 58px; height: 58px; }
+      .likert-dot.md { width: 46px; height: 46px; }
+      .likert-dot.sm { width: 38px; height: 38px; }
+      .spectrum-mid { display: inline; }
+      .share-bar { flex-direction: row; }
+      .share-bar-text { text-align: left; }
+      .share-bar-btns { width: auto; }
+      .pro-footer-row { flex-direction: row; }
+      .pro-note { text-align: left; }
+      .dir-head { flex-direction: row; align-items: flex-end; }
+      .enc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 860px) {
+      .result-hero-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+      .result-code { font-size: 48px; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .enc-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1080px) {
+      .enc-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== Top Sticky Navigation Bar ==================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" onclick="navigateTo('home')">
+        <div class="brand-icon">64</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">MBTI 64</div>
+          <div class="brand-sub" data-i18n="brandSub">六大維度深度人格光譜</div>
+        </div>
+      </button>
+
+      <div class="nav-right">
+        <nav class="nav-tabs" aria-label="Main Navigation">
+          <button type="button" id="nav-btn-home" class="nav-pill active" onclick="navigateTo('home')" data-i18n="navHome">測驗首頁</button>
+          <button type="button" id="nav-btn-encyclopedia" class="nav-pill" onclick="navigateTo('encyclopedia')" data-i18n="navDirectory">64型圖鑑</button>
+          <button type="button" id="nav-btn-result" class="nav-pill hidden" onclick="navigateTo('result')">
+            <span class="report-dot"></span>
+            <span data-i18n="navReport">我的報告</span>
+          </button>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" id="lang-btn-zh" class="lang-btn active" onclick="setLanguage('zh')">繁中</button>
+          <button type="button" id="lang-btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Main Content ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== 1. Home View ==================== -->
+    <section id="view-home" class="narrow-wrap stack-lg animate-fade">
+      <div class="card hero-card">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+
+        <div class="hero-content">
+          <div class="badge-pill">
+            <span class="pulse-dot"></span>
+            <span data-i18n="heroBadge">進階六維人格模型・適合伴侶建議・離線海報</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-i18n="heroTitle1">超越 16 型，探索屬於你的</span><br />
+            <span class="gradient-text" data-i18n="heroTitle2">64 型立體人格光譜</span>
+          </h1>
+
+          <p class="hero-desc" data-i18n="heroDesc">
+            在經典 MBTI 四大維度（E/I、S/N、T/F、J/P）的基礎上，加入全新「行為表現（A/O）」與「社交風格（H/C）」兩大維度，解鎖 64 種細膩組合，並提供專屬適合伴侶人格建議與高解析度海報。
+          </p>
+
+          <div class="grid-2">
+            <div class="feature-box">
+              <div class="feature-icon ao">A/O</div>
+              <div>
+                <h3 data-i18n="aoCardTitle">行為表現：果斷 (A) vs 糾結 (O)</h3>
+                <p data-i18n="aoCardDesc">衡量你在壓力與抉擇下的心理狀態——是迅速拍板、自信前行，還是反覆推敲、力求周全。</p>
+              </div>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-icon hc">H/C</div>
+              <div>
+                <h3 data-i18n="hcCardTitle">社交風格：溫暖 (H) vs 高冷 (C)</h3>
+                <p data-i18n="hcCardDesc">刻畫你待人接物的外在溫度——是親切柔和、容易親近，還是界線分明、保持克制距離。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-eyebrow" data-i18n="chooseMode">選擇測驗版本</div>
+          <div class="grid-2">
+            <button type="button" id="mode-btn-quick" class="mode-card selected" onclick="selectMode('quick')">
+              <div class="mode-header">
+                <span class="mode-title" data-i18n="quickTitle">快速精選版</span>
+                <span class="mode-badge quick" data-i18n="quickBadge">24 題・約 3 分鐘</span>
+              </div>
+              <p class="mode-desc" data-i18n="quickDesc">每個維度精選 4 道核心題目，適合快速探索你的人格輪廓。</p>
+            </button>
+
+            <button type="button" id="mode-btn-full" class="mode-card" onclick="selectMode('full')">
+              <div class="mode-header">
+                <span class="mode-title" data-i18n="fullTitle">深度完整版</span>
+                <span class="mode-badge full" data-i18n="fullBadge">48 題・約 6 分鐘</span>
+              </div>
+              <p class="mode-desc" data-i18n="fullDesc">每個維度 8 道全方位情境題，光譜比例與人格解析更為細膩精準。</p>
+            </button>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" onclick="startQuiz()">
+              <span data-i18n="startTest">開始測驗</span>
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+
+            <button type="button" class="btn btn-secondary" onclick="navigateTo('encyclopedia')">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span data-i18n="exploreDirectory">探索 64 型人格圖鑑</span>
+            </button>
+          </div>
+
+          <div class="hero-footnote" data-i18n="heroFootnote">無需註冊・完全離線計算・作答過程可隨時切換語言或返回修改</div>
+        </div>
+      </div>
+
+      <!-- 6 Dimensions Guide Accordion -->
+      <div class="card accordion-card">
+        <button type="button" class="accordion-trigger" onclick="toggleAccordion('acc-dimensions')">
+          <div class="acc-left">
+            <span class="acc-badge">6D</span>
+            <div>
+              <div class="acc-title" data-i18n="accTitle">六大維度完整說明</div>
+              <div class="acc-sub" data-i18n="accSub">了解每個字母背後的心理意義</div>
+            </div>
+          </div>
+          <svg id="icon-acc-dimensions" class="acc-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="acc-dimensions" class="accordion-body">
+          <div class="accordion-inner">
+            <div id="acc-dimensions-body" class="grid-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. Quiz View ==================== -->
+    <section id="view-quiz" class="narrow-wrap stack-md hidden">
+      <div class="card progress-card">
+        <div class="progress-meta">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="quiz-mode-badge" class="mode-badge quick">快速版</span>
+            <span style="color:var(--text-muted);"><span data-i18n="quizProgress">進度</span> <strong id="quiz-counter" style="color:var(--text-main);">1 / 24</strong></span>
+          </div>
+          <span id="quiz-percent" style="color:var(--primary);">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="quiz-progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="quiz-card" class="card quiz-card">
+        <div>
+          <div class="quiz-top-meta">
+            <span id="quiz-dim-tag" class="dim-tag">Q1</span>
+            <span class="quiz-hint" data-i18n="quizHint">請依照直覺選擇最符合你的選項</span>
+          </div>
+          <h2 id="quiz-question-text" class="quiz-question">...</h2>
+        </div>
+
+        <div class="likert-wrap">
+          <div class="likert-ends">
+            <span style="color:var(--primary);" data-i18n="likertSA">非常同意</span>
+            <span style="color:var(--rose);" data-i18n="likertSD">非常不同意</span>
+          </div>
+          <div id="likert-container" class="likert-row"></div>
+          <div class="likert-labels">
+            <span data-i18n="likertSA">非常同意</span>
+            <span data-i18n="likertA">比較同意</span>
+            <span data-i18n="likertN">中立</span>
+            <span data-i18n="likertD">比較不同意</span>
+            <span data-i18n="likertSD">非常不同意</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-actions">
+        <button type="button" id="btn-prev" class="btn btn-outline" onclick="prevQuestion()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span data-i18n="btnPrev">上一題</span>
+        </button>
+
+        <button type="button" class="btn btn-danger-outline" onclick="openRestartModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span data-i18n="btnRestart">重新開始</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. Result Report View ==================== -->
+    <section id="view-result" class="narrow-wrap stack-lg hidden animate-fade">
+      <!-- Hero Banner -->
+      <div id="result-hero-card" class="card result-hero faction-NT">
+        <div class="result-hero-inner">
+          <div>
+            <div class="result-badge">
+              <span id="res-group-name">分析家陣營</span>
+              <span>・</span>
+              <span id="res-mode-label">快速精選版</span>
+            </div>
+            <h1 id="res-code" class="result-code" style="margin-top:12px;">INTJ-A-C</h1>
+            <div id="res-title" class="result-title">冷靜果斷的建築師</div>
+            <p id="res-quote" class="result-quote"></p>
+          </div>
+          <div id="res-tags" class="tag-list"></div>
+        </div>
+      </div>
+
+      <!-- Quick Share & Poster Bar -->
+      <div class="card share-bar">
+        <div class="share-bar-text">
+          <strong data-i18n="shareBarTitle">保存或分享你的專屬報告：</strong>
+          <span data-i18n="shareBarSub">支援離線生成高解析度 PNG 海報與文字摘要</span>
+        </div>
+        <div class="share-bar-btns">
+          <button type="button" class="btn btn-primary" onclick="openResultPoster()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span data-i18n="btnGenPoster">生成專屬結果海報</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="copyResultText()">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span data-i18n="btnCopyText">複製文字結果</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Dimension Spectrum -->
+      <div class="card">
+        <h2 class="section-title" data-i18n="spectrumTitle">六大維度人格光譜</h2>
+        <p class="section-sub" data-i18n="spectrumSub">每個維度的左右傾向相加為 100%，呈現你最真實的能量分佈</p>
+        <div id="res-spectrum-list" class="spectrum-list"></div>
+      </div>
+
+      <!-- Deep Personality Analysis -->
+      <div class="card stack-md">
+        <h2 class="section-title" data-i18n="deepAnalysisTitle">深度人格解析</h2>
+        <div>
+          <h3 id="res-base-heading" style="font-size:15.5px;font-weight:700;color:var(--text-main);margin-bottom:6px;"></h3>
+          <p id="res-base-desc" style="font-size:14.5px;color:var(--text-body);line-height:1.7;"></p>
+        </div>
+        <div class="grid-2">
+          <div class="subtype-box">
+            <span id="res-ao-badge" class="subtype-badge badge-ao-A"></span>
+            <h4 style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:6px;" data-i18n="aoTuneTitle">行為表現微調</h4>
+            <p id="res-ao-desc" style="font-size:13px;color:var(--text-muted);line-height:1.6;"></p>
+          </div>
+          <div class="subtype-box">
+            <span id="res-hc-badge" class="subtype-badge badge-hc-H"></span>
+            <h4 style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:6px;" data-i18n="hcTuneTitle">社交風格微調</h4>
+            <p id="res-hc-desc" style="font-size:13px;color:var(--text-muted);line-height:1.6;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suitable Partner Personality Recommendations -->
+      <div class="card partner-section">
+        <div class="partner-head">
+          <div class="partner-icon-box">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title" style="margin-bottom:2px;" data-i18n="partnerSecTitle">適合伴侶人格建議</h2>
+            <p style="font-size:12.5px;color:var(--text-muted);" data-i18n="partnerSecSub">結合 MBTI 核心互動與 A/O、H/C 子型能量計算的 3 種理想伴侶組合（點擊卡片可查看該人格詳情）</p>
+          </div>
+        </div>
+        <div id="res-partner-cards" class="grid-3"></div>
+      </div>
+
+      <!-- Fake-Door Locked 3,000-Word Deep Report Preview (Plan B) -->
+      <div class="card pro-card">
+        <div class="pro-glow-1"></div>
+        <div class="pro-glow-2"></div>
+        <div class="pro-inner">
+          <div class="pro-badge">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+            </svg>
+            <span data-i18n="proBadge">限量深度版・PRO DEEP REPORT</span>
+          </div>
+
+          <div class="pro-heading-row">
+            <h2 class="pro-heading" data-i18n="proTitle">解鎖你的 3,000 字專屬深度指南</h2>
+            <span id="pro-preview-code" class="pro-code-chip">ESFJ-A-H</span>
+          </div>
+
+          <p class="pro-sub" data-i18n="proSubtitle">
+            依據你的六大維度真實百分比量身撰寫，深入拆解職場定位、內耗根源、伴侶溝通攻略與 90 天專屬行動計畫。
+          </p>
+
+          <div class="grid-2">
+            <div class="pro-chap">
+              <div class="pro-chap-head">
+                <div class="pro-chap-left">
+                  <span class="pro-chap-num" style="background:rgba(99,102,241,0.3);color:#c7d2fe;">01</span>
+                  <h3 class="pro-chap-title" data-i18n="proChap1Title">職場避坑與職涯定位</h3>
+                </div>
+                <span style="color:#fcd34d;font-size:13px;">🔒</span>
+              </div>
+              <p class="pro-blur-text" data-i18n="proChap1Blur">你在團隊中最容易被低估的隱性競爭力在於跨部門整合，面對高壓主管時改用階段性里程碑與數據呈現，能大幅提升話語權與升遷速度……</p>
+            </div>
+
+            <div class="pro-chap">
+              <div class="pro-chap-head">
+                <div class="pro-chap-left">
+                  <span class="pro-chap-num" style="background:rgba(16,185,129,0.28);color:#a7f3d0;">02</span>
+                  <h3 class="pro-chap-title" data-i18n="proChap2Title">情緒內耗與壓力回血處方</h3>
+                </div>
+                <span style="color:#fcd34d;font-size:13px;">🔒</span>
+              </div>
+              <p class="pro-blur-text" data-i18n="proChap2Blur">你真正的能量黑洞來自於同時扛起他人期待卻壓抑真實界線。透過三步驟情緒切斷法，在 15 分鐘內停止反覆內耗與自責循環……</p>
+            </div>
+
+            <div class="pro-chap">
+              <div class="pro-chap-head">
+                <div class="pro-chap-left">
+                  <span class="pro-chap-num" style="background:rgba(244,63,94,0.28);color:#fecdd3;">03</span>
+                  <h3 class="pro-chap-title" data-i18n="proChap3Title">深度伴侶關係與溝通實戰手冊</h3>
+                </div>
+                <span style="color:#fcd34d;font-size:13px;">🔒</span>
+              </div>
+              <p class="pro-blur-text" data-i18n="proChap3Blur">解析你在親密關係中的核心安全感來源，附帶 6 組高頻冷戰與爭執的「換句話說」實戰範本，讓你誠實表達需求又不傷感情溫度……</p>
+            </div>
+
+            <div class="pro-chap">
+              <div class="pro-chap-head">
+                <div class="pro-chap-left">
+                  <span class="pro-chap-num" style="background:rgba(245,158,11,0.28);color:#fde68a;">04</span>
+                  <h3 class="pro-chap-title" data-i18n="proChap4Title">90 天專屬個人成長行動計畫</h3>
+                </div>
+                <span style="color:#fcd34d;font-size:13px;">🔒</span>
+              </div>
+              <p class="pro-blur-text" data-i18n="proChap4Blur">針對你六維光譜中偏平衡或偏極端的真實數值，打造分階段可執行的 90 天微習慣路線圖，涵蓋每週回血儀式與優勢放大策略……</p>
+            </div>
+          </div>
+
+          <div class="pro-footer-row">
+            <div class="pro-note" data-i18n="proCtaNote">限量人工精校客製版・支援 PayMe / 轉數快 FPS・確認後 24 小時內寄出專屬 PDF</div>
+            <button type="button" class="btn btn-gold" onclick="openProModal()">
+              <span>🔒</span>
+              <span id="pro-cta-label">解鎖完整 3,000 字深度報告 (HK$28)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strengths & Blind Spots -->
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title" style="font-size:17px;margin-bottom:14px;color:#047857;" data-i18n="strengthsTitle">核心優勢</h3>
+          <ul id="res-strengths" class="bullet-list"></ul>
+        </div>
+        <div class="card">
+          <h3 class="section-title" style="font-size:17px;margin-bottom:14px;color:#b45309;" data-i18n="blindspotsTitle">潛在盲點與成長建議</h3>
+          <ul id="res-blindspots" class="bullet-list"></ul>
+        </div>
+      </div>
+
+      <!-- Career & Travel -->
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title" style="font-size:17px;margin-bottom:12px;" data-i18n="careersTitle">適合職業方向</h3>
+          <div id="res-careers" class="career-chips"></div>
+          <p id="res-career-note" style="font-size:13px;color:var(--text-muted);"></p>
+        </div>
+        <div class="card">
+          <h3 class="section-title" style="font-size:17px;margin-bottom:10px;" data-i18n="travelTitle">最佳旅伴與社交建議</h3>
+          <p id="res-travel" style="font-size:13.5px;color:var(--text-body);line-height:1.65;"></p>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="card bottom-actions">
+        <button type="button" class="btn btn-primary" onclick="openResultPoster()">
+          <span data-i18n="btnGenPoster">生成專屬結果海報</span>
+        </button>
+        <button type="button" class="btn btn-dark" onclick="copyResultText()">
+          <span data-i18n="btnCopyText">複製文字結果</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="resetToHome()">
+          <span data-i18n="btnRetake">重新測驗</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 64-Type Directory View ==================== -->
+    <section id="view-encyclopedia" class="stack-lg hidden animate-fade">
+      <div class="card">
+        <div class="dir-head">
+          <div>
+            <div class="badge-pill" style="margin-bottom:10px;" data-i18n="dirBadge">完整收錄 16 × 4 種人格光譜</div>
+            <h1 class="section-title" style="font-size:26px;" data-i18n="dirTitle">64 型人格圖鑑</h1>
+            <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px;" data-i18n="dirSub">探索所有基礎人格與行為社交子型組合，點擊卡片可查看完整解析、伴侶建議並生成參考海報。</p>
+          </div>
+          <div class="count-pill">
+            <span data-i18n="dirShowing">顯示</span> <strong id="enc-count">64</strong> / 64
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" id="enc-search-input" class="search-input" oninput="handleEncyclopediaSearch(this.value)" placeholder="搜尋代碼（如 ESFJ、INTJ-A-C）、稱號或關鍵字..." />
+          <button type="button" id="enc-search-clear" class="search-clear hidden" onclick="clearEncyclopediaSearch()" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="filter-row" id="enc-group-tabs">
+          <button type="button" class="filter-chip active" data-group="ALL" onclick="setEncyclopediaGroup('ALL')" data-i18n="filterAllGroups">全部陣營</button>
+          <button type="button" class="filter-chip" data-group="NT" onclick="setEncyclopediaGroup('NT')">
+            <span style="width:8px;height:8px;border-radius:50%;background:#7c3aed;"></span>
+            <span data-i18n="groupNTShort">分析家 NT</span>
+          </button>
+          <button type="button" class="filter-chip" data-group="NF" onclick="setEncyclopediaGroup('NF')">
+            <span style="width:8px;height:8px;border-radius:50%;background:#10b981;"></span>
+            <span data-i18n="groupNFShort">外交家 NF</span>
+          </button>
+          <button type="button" class="filter-chip" data-group="SJ" onclick="setEncyclopediaGroup('SJ')">
+            <span style="width:8px;height:8px;border-radius:50%;background:#2563eb;"></span>
+            <span data-i18n="groupSJShort">守護者 SJ</span>
+          </button>
+          <button type="button" class="filter-chip" data-group="SP" onclick="setEncyclopediaGroup('SP')">
+            <span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
+            <span data-i18n="groupSPShort">探險家 SP</span>
+          </button>
+        </div>
+
+        <div class="filter-row sub-row" id="enc-subtype-tabs">
+          <span style="font-size:12px;font-weight:700;color:var(--text-light);" data-i18n="filterSubLabel">行為與社交子型：</span>
+          <button type="button" class="filter-chip sub-active" data-sub="ALL" onclick="setEncyclopediaSub('ALL')" data-i18n="filterAllSubs">全部子型</button>
+          <button type="button" class="filter-chip" data-sub="A-H" onclick="setEncyclopediaSub('A-H')" data-i18n="subAH">A-H 果斷溫暖</button>
+          <button type="button" class="filter-chip" data-sub="A-C" onclick="setEncyclopediaSub('A-C')" data-i18n="subAC">A-C 果斷高冷</button>
+          <button type="button" class="filter-chip" data-sub="O-H" onclick="setEncyclopediaSub('O-H')" data-i18n="subOH">O-H 糾結溫暖</button>
+          <button type="button" class="filter-chip" data-sub="O-C" onclick="setEncyclopediaSub('O-C')" data-i18n="subOC">O-C 糾結高冷</button>
+        </div>
+      </div>
+
+      <div id="enc-grid" class="enc-grid"></div>
+
+      <div id="enc-empty" class="card empty-state hidden">
+        <div style="font-size:16px;font-weight:800;color:var(--text-main);margin-bottom:6px;" data-i18n="emptyTitle">找不到符合條件的人格類型</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;" data-i18n="emptyDesc">試著清除關鍵字或切換其他陣營與子型篩選條件。</p>
+        <button type="button" class="btn btn-secondary" onclick="resetEncyclopediaFilters()" data-i18n="emptyReset">重設所有篩選</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div data-i18n="footerText">MBTI 64型人格測試與圖鑑・完全離線運行，僅供自我探索與人際溝通參考。</div>
+  </footer>
+
+  <!-- ==================== Modal 1: Confirm Restart ==================== -->
+  <div id="restart-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeRestartModal()">
+    <div class="modal-panel narrow animate-fade">
+      <div class="modal-body" style="padding:24px;">
+        <h3 style="font-size:18px;font-weight:800;color:var(--text-main);margin-bottom:8px;" data-i18n="restartTitle">確定要離開目前測驗嗎？</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:22px;" data-i18n="restartDesc">目前的作答進度將會清空，你可以隨時重新開始或切換測驗版本。</p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-secondary" style="padding:10px 16px;" onclick="closeRestartModal()" data-i18n="restartCancel">繼續作答</button>
+          <button type="button" class="btn" style="padding:10px 16px;background:#e11d48;color:#fff;" onclick="confirmRestart()" data-i18n="restartConfirm">確定離開</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: Personality Detail ==================== -->
+  <div id="detail-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-panel wide animate-fade">
+      <div id="detail-header" class="faction-NT" style="padding:22px 24px;color:#fff;position:relative;flex-shrink:0;">
+        <button type="button" class="modal-close light" style="position:absolute;top:16px;right:16px;" onclick="closeDetailModal()" aria-label="Close">✕</button>
+        <div id="detail-group" class="result-badge" style="margin-bottom:8px;"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;">
+          <h2 id="detail-code" style="font-size:30px;font-weight:800;"></h2>
+          <span id="detail-title" style="font-size:18px;font-weight:700;opacity:0.95;"></span>
+        </div>
+        <p id="detail-quote" style="font-size:13px;font-style:italic;opacity:0.88;margin-top:6px;"></p>
+      </div>
+
+      <div id="detail-scroll-body" class="modal-body stack-md">
+        <div id="detail-tags" class="tag-list"></div>
+
+        <div>
+          <h3 style="font-size:15px;font-weight:800;color:var(--text-main);margin-bottom:6px;" data-i18n="detailCoreTitle">核心性格與子型融合解析</h3>
+          <p id="detail-base-desc" style="font-size:13.5px;color:var(--text-body);line-height:1.65;margin-bottom:12px;"></p>
+          <div class="grid-2">
+            <div class="subtype-box" style="padding:14px;">
+              <span id="detail-ao-badge" class="subtype-badge"></span>
+              <p id="detail-ao-desc" style="font-size:12.5px;color:var(--text-muted);"></p>
+            </div>
+            <div class="subtype-box" style="padding:14px;">
+              <span id="detail-hc-badge" class="subtype-badge"></span>
+              <p id="detail-hc-desc" style="font-size:12.5px;color:var(--text-muted);"></p>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:16px;padding:15px;">
+          <h3 style="font-size:14px;font-weight:800;color:#9f1239;margin-bottom:10px;" data-i18n="partnerSecTitle">適合伴侶人格建議</h3>
+          <div id="detail-partner-list" class="stack-md" style="gap:10px;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:14px;">
+            <div style="font-size:13.5px;font-weight:800;color:#065f46;margin-bottom:8px;" data-i18n="strengthsTitle">核心優勢</div>
+            <ul id="detail-strengths" class="bullet-list" style="gap:7px;"></ul>
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px;">
+            <div style="font-size:13.5px;font-weight:800;color:#92400e;margin-bottom:8px;" data-i18n="blindspotsTitle">潛在盲點與成長建議</div>
+            <ul id="detail-blindspots" class="bullet-list" style="gap:7px;"></ul>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:15px;">
+          <div style="font-size:13.5px;font-weight:800;color:var(--text-main);margin-bottom:8px;" data-i18n="careersTitle">適合職業方向</div>
+          <div id="detail-careers" class="career-chips"></div>
+          <p id="detail-career-note" style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;"></p>
+          <div style="border-top:1px solid var(--border);padding-top:10px;">
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);margin-bottom:4px;" data-i18n="travelTitle">最佳旅伴與社交建議</div>
+            <p id="detail-travel" style="font-size:12.5px;color:var(--text-muted);"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" style="padding:10px 16px;font-size:13px;" onclick="openPosterFromDetail()">
+          <span data-i18n="btnGenRefPoster">生成此人格參考海報</span>
+        </button>
+        <button type="button" class="btn btn-outline" style="padding:10px 16px;font-size:13px;" onclick="closeDetailModal()" data-i18n="btnClose">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: Poster Preview & Download ==================== -->
+  <div id="poster-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePosterModal()">
+    <div class="modal-panel animate-fade">
+      <div class="modal-head">
+        <div>
+          <h3 id="poster-modal-title" style="font-size:16px;font-weight:800;color:var(--text-main);">專屬人格結果海報</h3>
+          <p style="font-size:11.5px;color:var(--text-light);" data-i18n="posterSubHint">高解析度 900×1450 PNG・手機可直接長按圖片儲存</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closePosterModal()" aria-label="Close Poster">✕</button>
+      </div>
+
+      <div class="modal-body poster-preview-wrap">
+        <img id="poster-preview-img" class="poster-preview-img" alt="MBTI 64-Type Poster Preview" />
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" style="padding:10px 16px;" onclick="closePosterModal()" data-i18n="btnBack">返回</button>
+        <button type="button" class="btn btn-primary" style="flex:1;padding:10px 16px;" onclick="downloadCurrentPoster()">
+          <span data-i18n="btnDownloadPng">下載 PNG 海報</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 4: Web3Forms In-Page Reservation ==================== -->
+  <div id="pro-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProModal()">
+    <div class="modal-panel animate-fade">
+      <div class="modal-head dark">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:16px;font-weight:800;color:#fff;" data-i18n="proModalTitle">預約 3,000 字專屬深度報告</h3>
+            <span id="pro-modal-price" style="padding:2px 9px;border-radius:999px;background:#fbbf24;color:#0f172a;font-size:11.5px;font-weight:800;">HK$28</span>
+          </div>
+          <p style="font-size:11.5px;color:#cbd5e1;margin-top:2px;" data-i18n="proModalSub">無需離開本頁・系統自動附帶你的六維數據</p>
+        </div>
+        <button type="button" class="modal-close light" onclick="closeProModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Form View -->
+        <div id="pro-form-container">
+          <div class="attached-box">
+            <div class="attached-top">
+              <span class="attached-label" data-i18n="proAttachLabel">已自動帶入你的測驗結果</span>
+              <span id="pro-attached-code" class="attached-code">ESFJ-A-H</span>
+            </div>
+            <div id="pro-attached-title" style="font-size:14px;font-weight:800;color:var(--text-main);"></div>
+            <div id="pro-attached-spectrum" style="font-size:11.5px;color:var(--text-muted);margin-top:3px;"></div>
+          </div>
+
+          <p id="pro-modal-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;"></p>
+
+          <form id="pro-reservation-form" onsubmit="submitProReservation(event)" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="pro-email">
+                <span data-i18n="proEmailLabel">接收報告的電子郵件 (Email)</span> <span style="color:#e11d48;">*</span>
+              </label>
+              <input type="email" id="pro-email" class="form-input" required placeholder="name@example.com" />
+            </div>
+
+            <div class="form-group">
+              <div class="form-label" data-i18n="proFocusLabel">最想深入剖析的方向（選填）</div>
+              <div class="radio-grid">
+                <label class="radio-pill">
+                  <input type="radio" name="pro_focus" value="Career" />
+                  <span data-i18n="proFocusCareer">職場發展</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="pro_focus" value="Relationship" />
+                  <span data-i18n="proFocusRel">感情關係</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="pro_focus" value="Self-growth" />
+                  <span data-i18n="proFocusStress">減少內耗</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="pro_focus" value="All" checked />
+                  <span data-i18n="proFocusAll">全部都想看</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pro-note" data-i18n="proNoteLabel">最想解決的 1 個具體困擾（選填）</label>
+              <input type="text" id="pro-note" class="form-input" maxlength="200" placeholder="例如：正在考慮轉職，或想知道怎麼跟伴侶溝通……" />
+            </div>
+
+            <div id="pro-error-box" class="error-banner hidden"></div>
+
+            <button type="submit" id="pro-submit-btn" class="btn btn-primary" style="width:100%;">
+              <span id="pro-submit-spinner" class="spinner hidden"></span>
+              <span id="pro-submit-text" data-i18n="proSubmitBtn">送出預約・領取付款與報告資訊</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Success View -->
+        <div id="pro-success-container" class="success-box hidden animate-fade">
+          <div class="success-icon">
+            <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h4 style="font-size:20px;font-weight:800;color:var(--text-main);margin-bottom:8px;" data-i18n="proSuccessTitle">預約已成功送出！</h4>
+          <p id="pro-success-desc" style="font-size:13.5px;color:var(--text-muted);line-height:1.65;margin-bottom:20px;"></p>
+          <button type="button" class="btn btn-dark" style="width:100%;" onclick="closeProModal()" data-i18n="btnClose">關閉視窗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Canvas for Offline High-Res Poster -->
+  <canvas id="poster-canvas" width="900" height="1450" class="hidden"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <svg width="16" height="16" fill="none" stroke="#34d399" stroke-width="2.6" viewBox="0 0 24 24" style="flex-shrink:0;">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 0. PRODUCTION CONFIGURATION (Web3Forms Real Key Pre-filled)
+     * =========================================================================
+     */
+    const WEB3FORMS_ACCESS_KEY = "89be7147-c705-41c0-88a7-8efd101101cb";
+    const REPORT_PRICE_DISPLAY = "HK$28";
+
+    /**
+     * =========================================================================
+     * 1. BILINGUAL UI DICTIONARY (繁體中文 / English)
+     * =========================================================================
+     */
+    const I18N = {
+      zh: {
+        pageTitle: "MBTI 64型人格測試｜探索你的深度人格光譜與伴侶建議",
+        brandTitle: "MBTI 64",
+        brandSub: "六大維度深度人格光譜",
+        navHome: "測驗首頁",
+        navDirectory: "64型圖鑑",
+        navReport: "我的報告",
+        heroBadge: "進階六維人格模型・適合伴侶建議・離線海報",
+        heroTitle1: "超越 16 型，探索屬於你的",
+        heroTitle2: "64 型立體人格光譜",
+        heroDesc: "在經典 MBTI 四大維度（E/I、S/N、T/F、J/P）的基礎上，加入全新「行為表現（A/O）」與「社交風格（H/C）」兩大維度，解鎖 64 種細膩組合，並提供專屬適合伴侶人格建議與高解析度海報。",
+        aoCardTitle: "行為表現：果斷 (A) vs 糾結 (O)",
+        aoCardDesc: "衡量你在壓力與抉擇下的心理狀態——是迅速拍板、自信前行，還是反覆推敲、力求周全。",
+        hcCardTitle: "社交風格：溫暖 (H) vs 高冷 (C)",
+        hcCardDesc: "刻畫你待人接物的外在溫度——是親切柔和、容易親近，還是界線分明、保持克制距離。",
+        chooseMode: "選擇測驗版本",
+        quickTitle: "快速精選版",
+        quickBadge: "24 題・約 3 分鐘",
+        quickDesc: "每個維度精選 4 道核心題目，適合快速探索你的人格輪廓。",
+        fullTitle: "深度完整版",
+        fullBadge: "48 題・約 6 分鐘",
+        fullDesc: "每個維度 8 道全方位情境題，光譜比例與人格解析更為細膩精準。",
+        startTest: "開始測驗",
+        exploreDirectory: "探索 64 型人格圖鑑",
+        heroFootnote: "無需註冊・完全離線計算・作答過程可隨時切換語言或返回修改",
+        accTitle: "六大維度完整說明",
+        accSub: "了解每個字母背後的心理意義",
+        quizProgress: "進度",
+        quizHint: "請依照直覺選擇最符合你的選項",
+        likertSA: "非常同意",
+        likertA: "比較同意",
+        likertN: "中立",
+        likertD: "比較不同意",
+        likertSD: "非常不同意",
+        btnPrev: "上一題",
+        btnRestart: "重新開始",
+        shareBarTitle: "保存或分享你的專屬報告：",
+        shareBarSub: "支援離線生成高解析度 PNG 海報與文字摘要",
+        btnGenPoster: "生成專屬結果海報",
+        btnGenRefPoster: "生成此人格參考海報",
+        btnCopyText: "複製文字結果",
+        btnRetake: "重新測驗",
+        spectrumTitle: "六大維度人格光譜",
+        spectrumSub: "每個維度的左右傾向相加為 100%，呈現你最真實的能量分佈",
+        deepAnalysisTitle: "深度人格解析",
+        aoTuneTitle: "行為表現微調",
+        hcTuneTitle: "社交風格微調",
+        partnerSecTitle: "適合伴侶人格建議",
+        partnerSecSub: "結合 MBTI 核心互動與 A/O、H/C 子型能量計算的 3 種理想伴侶組合（點擊卡片可查看該人格詳情）",
+        strengthsTitle: "核心優勢",
+        blindspotsTitle: "潛在盲點與成長建議",
+        careersTitle: "適合職業方向",
+        travelTitle: "最佳旅伴與社交建議",
+        dirBadge: "完整收錄 16 × 4 種人格光譜",
+        dirTitle: "64 型人格圖鑑",
+        dirSub: "探索所有基礎人格與行為社交子型組合，點擊卡片可查看完整解析、伴侶建議並生成參考海報。",
+        dirShowing: "顯示",
+        searchPlaceholder: "搜尋代碼（如 ESFJ、INTJ-A-C）、稱號或關鍵字...",
+        filterAllGroups: "全部陣營",
+        groupNTShort: "分析家 NT",
+        groupNFShort: "外交家 NF",
+        groupSJShort: "守護者 SJ",
+        groupSPShort: "探險家 SP",
+        filterSubLabel: "行為與社交子型：",
+        filterAllSubs: "全部子型",
+        subAH: "A-H 果斷溫暖",
+        subAC: "A-C 果斷高冷",
+        subOH: "O-H 糾結溫暖",
+        subOC: "O-C 糾結高冷",
+        emptyTitle: "找不到符合條件的人格類型",
+        emptyDesc: "試著清除關鍵字或切換其他陣營與子型篩選條件。",
+        emptyReset: "重設所有篩選",
+        footerText: "MBTI 64型人格測試與圖鑑・完全離線運行，僅供自我探索與人際溝通參考。",
+        restartTitle: "確定要離開目前測驗嗎？",
+        restartDesc: "目前的作答進度將會清空，你可以隨時重新開始或切換測驗版本。",
+        restartCancel: "繼續作答",
+        restartConfirm: "確定離開",
+        detailCoreTitle: "核心性格與子型融合解析",
+        btnClose: "關閉視窗",
+        posterSubHint: "高解析度 900×1450 PNG・手機可直接長按圖片儲存",
+        btnBack: "返回",
+        btnDownloadPng: "下載 PNG 海報",
+        toastNeedTest: "請先完成測驗即可查看你的專屬報告",
+        toastCopied: "已複製測驗結果文字，快分享給朋友吧！",
+        toastCopyFail: "複製失敗，請手動選取畫面文字",
+        toastDownloading: "已開始下載",
+        toastLongPress: "請長按上方海報圖片儲存至相簿",
+        modeQuickShort: "快速版 (24題)",
+        modeFullShort: "完整版 (48題)",
+        modeQuickLabel: "快速精選版",
+        modeFullLabel: "深度完整版",
+        modeRefLabel: "64型人格圖鑑參考",
+        posterModalResult: "專屬人格結果海報",
+        posterModalRef: "人格參考海報",
+        partnerTipLabel: "相處小建議：",
+        viewDetailHint: "查看詳情 →",
+        posterHeaderBrand: "MBTI 64型人格測試",
+        posterSpectrumTitle: "六大維度人格光譜",
+        posterRefNote: "圖鑑標準傾向示意",
+        posterTagsTitle: "核心人格標籤",
+        posterPartnerTitle: "適合伴侶推薦",
+        posterCareerTitle: "推薦職業方向",
+        posterFooter: "MBTI 64型人格測試・六大維度深度人格光譜",
+        proBadge: "限量深度版・PRO DEEP REPORT",
+        proTitle: "解鎖你的 3,000 字專屬深度指南",
+        proSubtitle: "依據你的六大維度真實百分比量身撰寫，深入拆解職場定位、內耗根源、伴侶溝通攻略與 90 天專屬行動計畫。",
+        proChap1Title: "職場避坑與職涯定位",
+        proChap1Blur: "你在團隊中最容易被低估的隱性競爭力在於跨部門整合，面對高壓主管時改用階段性里程碑與數據呈現，能大幅提升話語權與升遷速度……",
+        proChap2Title: "情緒內耗與壓力回血處方",
+        proChap2Blur: "你真正的能量黑洞來自於同時扛起他人期待卻壓抑真實界線。透過三步驟情緒切斷法，在 15 分鐘內停止反覆內耗與自責循環……",
+        proChap3Title: "深度伴侶關係與溝通實戰手冊",
+        proChap3Blur: "解析你在親密關係中的核心安全感來源，附帶 6 組高頻冷戰與爭執的「換句話說」實戰範本，讓你誠實表達需求又不傷感情溫度……",
+        proChap4Title: "90 天專屬個人成長行動計畫",
+        proChap4Blur: "針對你六維光譜中偏平衡或偏極端的真實數值，打造分階段可執行的 90 天微習慣路線圖，涵蓋每週回血儀式與優勢放大策略……",
+        proCtaNote: "限量人工精校客製版・支援 PayMe / 轉數快 FPS・確認後 24 小時內寄出專屬 PDF",
+        proCtaBtnPrefix: "解鎖完整 3,000 字深度報告",
+        proModalTitle: "預約 3,000 字專屬深度報告",
+        proModalSub: "無需離開本頁・系統自動附帶你的六維數據",
+        proAttachLabel: "已自動帶入你的測驗結果",
+        proModalDescTpl: "深度報告目前採限量人工精校客製製作，留下 Email 即可預約早鳥價 {price}（支援 PayMe / 轉數快 FPS），確認後 24 小時內寄出專屬 PDF。",
+        proEmailLabel: "接收報告的電子郵件 (Email)",
+        proEmailPlaceholder: "name@example.com",
+        proFocusLabel: "最想深入剖析的方向（選填）",
+        proFocusCareer: "職場發展",
+        proFocusRel: "感情關係",
+        proFocusStress: "減少內耗",
+        proFocusAll: "全部都想看",
+        proNoteLabel: "最想解決的 1 個具體困擾（選填）",
+        proNotePlaceholder: "例如：正在考慮轉職，或想知道怎麼跟伴侶溝通……",
+        proSubmitBtn: "送出預約・領取付款與報告資訊",
+        proSubmitting: "傳送預約中...",
+        proErrEmail: "請輸入正確的電子郵件格式。",
+        proErrFileProtocol: "偵測到目前是直接從本機檔案 (file://) 開啟，瀏覽器安全機制可能會阻擋表單寄送。請將檔案改名為 index.html 上傳至 GitHub Pages 或 Vercel 後再測試。",
+        proErrNetwork: "連線失敗，無法傳送表單。請確認網路連線正常，或改以正式網址 (https://) 開啟後重試。",
+        proSuccessTitle: "預約已成功送出！",
+        proSuccessDescTpl: "我們已收到你的 {code} 專屬深度報告預約！付款資訊與製作進度將會寄送至 {email}，請留意收件匣或垃圾郵件夾。"
+      },
+      en: {
+        pageTitle: "MBTI 64-Type Personality Test | Deep Spectrum & Partner Match",
+        brandTitle: "MBTI 64",
+        brandSub: "6-Dimension Personality Spectrum",
+        navHome: "Test",
+        navDirectory: "Directory",
+        navReport: "My Report",
+        heroBadge: "6-Dimension Model · Partner Matching · Offline Poster",
+        heroTitle1: "Go Beyond 16 Types. Discover Your",
+        heroTitle2: "64-Type Personality Spectrum",
+        heroDesc: "Building on the classic 4 MBTI dimensions (E/I, S/N, T/F, J/P), we add Behavior (A/O) and Social Style (H/C) to unlock 64 nuanced profiles—complete with tailored partner recommendations and high-res shareable posters.",
+        aoCardTitle: "Behavior: Assertive (A) vs Overthinking (O)",
+        aoCardDesc: "Measures how you handle decisions and stress—moving forward decisively or weighing every detail carefully.",
+        hcCardTitle: "Social Style: Warm (H) vs Cool (C)",
+        hcCardDesc: "Captures your outward social warmth—naturally approachable and expressive, or composed with clear boundaries.",
+        chooseMode: "SELECT TEST MODE",
+        quickTitle: "Quick Edition",
+        quickBadge: "24 Qs · ~3 mins",
+        quickDesc: "4 core questions per dimension for a fast, accurate personality snapshot.",
+        fullTitle: "Full Edition",
+        fullBadge: "48 Qs · ~6 mins",
+        fullDesc: "8 comprehensive scenario questions per dimension for nuanced spectrum percentages.",
+        startTest: "Start Test",
+        exploreDirectory: "Browse 64-Type Directory",
+        heroFootnote: "No sign-up · 100% offline calculation · Switch language anytime without losing progress",
+        accTitle: "Guide to the 6 Dimensions",
+        accSub: "Understand the psychology behind each letter",
+        quizProgress: "Progress",
+        quizHint: "Go with your first instinct for the most accurate result",
+        likertSA: "Strongly Agree",
+        likertA: "Agree",
+        likertN: "Neutral",
+        likertD: "Disagree",
+        likertSD: "Strongly Disagree",
+        btnPrev: "Previous",
+        btnRestart: "Restart",
+        shareBarTitle: "Save or share your report:",
+        shareBarSub: "Generate an offline high-res PNG poster or copy text summary",
+        btnGenPoster: "Generate Exclusive Poster",
+        btnGenRefPoster: "Generate Reference Poster",
+        btnCopyText: "Copy Result Summary",
+        btnRetake: "Retake Test",
+        spectrumTitle: "6-Dimension Personality Spectrum",
+        spectrumSub: "Each opposing pair totals 100%, mapping your true psychological balance",
+        deepAnalysisTitle: "In-Depth Personality Analysis",
+        aoTuneTitle: "Behavioral Style",
+        hcTuneTitle: "Social Style",
+        partnerSecTitle: "Suitable Partner Recommendations",
+        partnerSecSub: "3 ideal 64-type partner matches calculated from your MBTI, A/O, and H/C dynamics (tap any card to explore)",
+        strengthsTitle: "Core Strengths",
+        blindspotsTitle: "Blind Spots & Growth Tips",
+        careersTitle: "Recommended Career Paths",
+        travelTitle: "Ideal Travel & Social Style",
+        dirBadge: "Complete 16 × 4 Personality Encyclopedia",
+        dirTitle: "64-Type Directory",
+        dirSub: "Explore all 64 combinations. Click any card for full insights, partner matches, and a reference poster.",
+        dirShowing: "Showing",
+        searchPlaceholder: "Search by code (e.g. ESFJ, INTJ-A-C), title, or keyword...",
+        filterAllGroups: "All Factions",
+        groupNTShort: "Analysts (NT)",
+        groupNFShort: "Diplomats (NF)",
+        groupSJShort: "Sentinels (SJ)",
+        groupSPShort: "Explorers (SP)",
+        filterSubLabel: "Subtypes:",
+        filterAllSubs: "All Subtypes",
+        subAH: "A-H Assertive Warm",
+        subAC: "A-C Assertive Cool",
+        subOH: "O-H Overthinking Warm",
+        subOC: "O-C Overthinking Cool",
+        emptyTitle: "No matching personality types found",
+        emptyDesc: "Try clearing your search keyword or adjusting the faction/subtype filters.",
+        emptyReset: "Reset All Filters",
+        footerText: "MBTI 64-Type Personality Test & Directory · Runs 100% offline for self-discovery & communication.",
+        restartTitle: "Leave current test?",
+        restartDesc: "Your current answers will be cleared. You can restart or switch modes anytime.",
+        restartCancel: "Continue Test",
+        restartConfirm: "Leave & Reset",
+        detailCoreTitle: "Core Personality & Subtype Synthesis",
+        btnClose: "Close",
+        posterSubHint: "High-Res 900×1450 PNG · Long-press image on mobile to save",
+        btnBack: "Back",
+        btnDownloadPng: "Download PNG Poster",
+        toastNeedTest: "Complete the test first to view your personal report",
+        toastCopied: "Result summary copied to clipboard!",
+        toastCopyFail: "Copy failed—please select and copy manually",
+        toastDownloading: "Downloading",
+        toastLongPress: "Long-press the poster image above to save",
+        modeQuickShort: "Quick (24 Qs)",
+        modeFullShort: "Full (48 Qs)",
+        modeQuickLabel: "Quick Edition",
+        modeFullLabel: "Full Edition",
+        modeRefLabel: "64-Type Directory Ref",
+        posterModalResult: "Personal Result Poster",
+        posterModalRef: "Reference Poster",
+        partnerTipLabel: "Relationship Tip: ",
+        viewDetailHint: "Explore →",
+        posterHeaderBrand: "MBTI 64-TYPE TEST",
+        posterSpectrumTitle: "6-Dimension Spectrum",
+        posterRefNote: "Directory Standard Profile",
+        posterTagsTitle: "Core Traits",
+        posterPartnerTitle: "Ideal Partner Matches",
+        posterCareerTitle: "Recommended Careers",
+        posterFooter: "MBTI 64-Type Personality Test · 6-Dimension Spectrum",
+        proBadge: "LIMITED EDITION · PRO DEEP REPORT",
+        proTitle: "Unlock Your 3,000-Word Personal Deep Report",
+        proSubtitle: "Custom-crafted from your exact 6-dimension percentages—uncover career positioning, emotional recovery, relationship dynamics, and a 90-day action plan.",
+        proChap1Title: "Workplace Pitfalls & Career Positioning",
+        proChap1Blur: "Your most underestimated workplace leverage lies in cross-team alignment. Pairing structured milestones with clear visibility doubles your promotion velocity...",
+        proChap2Title: "Emotional Inner-Friction & Stress Recovery",
+        proChap2Blur: "Your hidden energy drain comes from carrying others' expectations while silencing personal boundaries. Use this 3-step reset to break mental loops in 15 minutes...",
+        proChap3Title: "Deep Relationship & Partner Playbook",
+        proChap3Blur: "Understand your core attachment triggers plus 6 high-frequency conflict translation scripts so you express needs clearly without losing warmth...",
+        proChap4Title: "90-Day Action Plan",
+        proChap4Blur: "Tailored to your exact balanced or strong dimension scores, this phased 90-day roadmap covers weekly recharge rituals and personal leverage strategies...",
+        proCtaNote: "Limited hand-reviewed custom edition · PayMe / FPS supported · Personal PDF within 24h",
+        proCtaBtnPrefix: "Unlock Full 3,000-Word Deep Report",
+        proModalTitle: "Reserve Your 3,000-Word Deep Report",
+        proModalSub: "Stay on this page · Your 6D scores are attached automatically",
+        proAttachLabel: "Auto-Attached Test Result",
+        proModalDescTpl: "Our 3,000-word deep reports are custom-crafted in limited batches. Leave your email to reserve early-bird access at {price} (PayMe / FPS supported) and receive your personal PDF within 24h after confirmation.",
+        proEmailLabel: "Email Address for Report Delivery",
+        proEmailPlaceholder: "name@example.com",
+        proFocusLabel: "Primary Focus Area (Optional)",
+        proFocusCareer: "Career",
+        proFocusRel: "Relationship",
+        proFocusStress: "Inner-Friction",
+        proFocusAll: "Full Report",
+        proNoteLabel: "1 Specific Question You Want Answered (Optional)",
+        proNotePlaceholder: "e.g., Considering a career pivot or navigating partner communication...",
+        proSubmitBtn: "Submit Reservation",
+        proSubmitting: "Submitting...",
+        proErrEmail: "Please enter a valid email address.",
+        proErrFileProtocol: "You opened this file directly from local disk (file://), which may block form requests. Please rename it to index.html and host on GitHub Pages or Vercel to test live submission.",
+        proErrNetwork: "Network error. Could not submit the form—please check your connection or test on a hosted https:// URL.",
+        proSuccessTitle: "Reservation Received!",
+        proSuccessDescTpl: "We have received your custom {code} deep report request! Payment instructions and delivery details will be sent to {email}."
+      }
+    };
+
+    const DIM_GUIDES = [
+      { zhTitle: "1. 能量來源：外向 (E) vs 內向 (I)", enTitle: "1. Energy: Extraverted (E) vs Introverted (I)", zhDesc: "E 型從互動與熱鬧環境充電；I 型透過獨處、深度思考恢復能量。", enDesc: "E types recharge through social interaction; I types recharge through solitude and reflection.", cls: "" },
+      { zhTitle: "2. 認知方式：實感 (S) vs 直覺 (N)", enTitle: "2. Perception: Sensing (S) vs Intuitive (N)", zhDesc: "S 型著重具體事實與當下經驗；N 型關注抽象概念、脈絡與未來可能。", enDesc: "S types focus on concrete facts and present details; N types focus on patterns and future possibilities.", cls: "" },
+      { zhTitle: "3. 決策依據：思考 (T) vs 情感 (F)", enTitle: "3. Decision: Thinking (T) vs Feeling (F)", zhDesc: "T 型重視邏輯客觀與效率原則；F 型優先考量人際和諧、共情與價值觀。", enDesc: "T types prioritize objective logic and efficiency; F types prioritize empathy, harmony, and values.", cls: "" },
+      { zhTitle: "4. 生活態度：判斷 (J) vs 感知 (P)", enTitle: "4. Lifestyle: Judging (J) vs Perceiving (P)", zhDesc: "J 型喜歡計畫、秩序與明確進度；P 型享受彈性、即興與開放選項。", enDesc: "J types prefer structure, planning, and closure; P types prefer flexibility, spontaneity, and open options.", cls: "" },
+      { zhTitle: "5. 行為表現：果斷 (A) vs 糾結 (O)", enTitle: "5. Behavior: Assertive (A) vs Overthinking (O)", zhDesc: "A 型自信果決、不易內耗；O 型細膩敏感、習慣反覆推演以避開風險。", enDesc: "A types are decisive and stress-resilient; O types are thorough, reflective, and detail-sensitive.", cls: "ao" },
+      { zhTitle: "6. 社交風格：溫暖 (H) vs 高冷 (C)", enTitle: "6. Social Style: Warm (H) vs Cool (C)", zhDesc: "H 型主動釋出善意、極具親和力；C 型理性克制、習慣與人保持舒適邊界。", enDesc: "H types radiate approachable warmth and care; C types are composed, selective, and boundary-conscious.", cls: "hc" }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. CORE DATA: 6 DIMENSIONS, 48 ORIGINAL BILINGUAL QUESTIONS, 16 BASE TYPES
+     * =========================================================================
+     */
+    const DIMENSIONS = [
+      { key: "EI", name: { zh: "能量來源", en: "Energy" }, first: "E", second: "I", firstLabel: { zh: "外向 (E)", en: "Extraverted (E)" }, secondLabel: { zh: "內向 (I)", en: "Introverted (I)" }, hex: "#6366f1" },
+      { key: "SN", name: { zh: "認知方式", en: "Perception" }, first: "S", second: "N", firstLabel: { zh: "實感 (S)", en: "Sensing (S)" }, secondLabel: { zh: "直覺 (N)", en: "Intuitive (N)" }, hex: "#10b981" },
+      { key: "TF", name: { zh: "決策依據", en: "Decision" }, first: "T", second: "F", firstLabel: { zh: "思考 (T)", en: "Thinking (T)" }, secondLabel: { zh: "情感 (F)", en: "Feeling (F)" }, hex: "#8b5cf6" },
+      { key: "JP", name: { zh: "生活態度", en: "Lifestyle" }, first: "J", second: "P", firstLabel: { zh: "判斷 (J)", en: "Judging (J)" }, secondLabel: { zh: "感知 (P)", en: "Perceiving (P)" }, hex: "#0ea5e9" },
+      { key: "AO", name: { zh: "行為表現", en: "Behavior" }, first: "A", second: "O", firstLabel: { zh: "果斷 (A)", en: "Assertive (A)" }, secondLabel: { zh: "糾結 (O)", en: "Overthinking (O)" }, hex: "#f59e0b" },
+      { key: "HC", name: { zh: "社交風格", en: "Social Style" }, first: "H", second: "C", firstLabel: { zh: "溫暖 (H)", en: "Warm (H)" }, secondLabel: { zh: "高冷 (C)", en: "Cool (C)" }, hex: "#f43f5e" }
+    ];
+
+    const ALL_QUESTIONS = [
+      // E / I (4 positive, 4 reverse)
+      { id: 1, dim: "EI", dir: 1, quick: true, text: { zh: "在熱鬧的聚會或活動中與不同人聊天，通常會讓我覺得越聊越有精神。", en: "Chatting with different people at lively gatherings usually leaves me feeling more energized." } },
+      { id: 2, dim: "EI", dir: -1, quick: true, text: { zh: "連續參加幾場社交活動後，我非常需要一段完全獨處的時間來幫自己「充電」。", en: "After several social events in a row, I strongly need quiet alone time to recharge." } },
+      { id: 3, dim: "EI", dir: 1, quick: true, text: { zh: "遇到新環境或陌生場合時，我往往會主動破冰、向身旁的人開啟話題。", en: "In a new environment or unfamiliar setting, I tend to break the ice and start conversations first." } },
+      { id: 4, dim: "EI", dir: -1, quick: true, text: { zh: "比起一邊講一邊想，我更習慣先把想法在腦中整理清楚，再開口分享。", en: "Rather than thinking out loud, I prefer organizing my thoughts internally before speaking." } },
+      { id: 5, dim: "EI", dir: 1, quick: false, text: { zh: "週末如果整天待在家裡沒有見人，我很容易覺得悶悶的、想找朋友出門。", en: "If I stay home all weekend without seeing anyone, I quickly feel restless and want to go out." } },
+      { id: 6, dim: "EI", dir: -1, quick: false, text: { zh: "比起熱鬧的大型派對，我更享受與一兩位知心好友的深度對談。", en: "I enjoy deep one-on-one conversations with close friends far more than big, noisy parties." } },
+      { id: 7, dim: "EI", dir: 1, quick: false, text: { zh: "在團隊討論時，我經常是率先拋出點子、帶動氣氛的人。", en: "During group discussions, I am often the first to toss out ideas and energize the room." } },
+      { id: 8, dim: "EI", dir: -1, quick: false, text: { zh: "當手機突然響起未知來電或突如其來的邀約時，我的第一反應多半是想先避開。", en: "When I get an unexpected phone call or last-minute invite, my first instinct is to hold back." } },
+
+      // S / N
+      { id: 9, dim: "SN", dir: 1, quick: true, text: { zh: "處理事情時，我更信任眼前的具體數據、實際經驗與可驗證的細節。", en: "When tackling a task, I trust concrete data, past experience, and verifiable details most." } },
+      { id: 10, dim: "SN", dir: -1, quick: true, text: { zh: "我經常會被抽象的理論、未來趨勢，或「如果世界變成這樣會怎樣」的想像所吸引。", en: "I am frequently drawn to abstract theories, future trends, and what-if possibilities." } },
+      { id: 11, dim: "SN", dir: 1, quick: true, text: { zh: "學習新技能時，比起先談宏大理念，我更希望直接看到明確的步驟與實作範例。", en: "When learning a new skill, I prefer clear step-by-step instructions and hands-on examples over big concepts." } },
+      { id: 12, dim: "SN", dir: -1, quick: true, text: { zh: "聽別人說話或看電影時，我很容易聯想到字面背後的隱喻與深層含義。", en: "When listening to people or watching movies, I naturally read between the lines for deeper meanings." } },
+      { id: 13, dim: "SN", dir: 1, quick: false, text: { zh: "我對身邊環境的微小變化（例如擺設移動、味道或語氣細節）通常非常敏銳。", en: "I am usually very observant of small physical details and subtle changes in my surroundings." } },
+      { id: 14, dim: "SN", dir: -1, quick: false, text: { zh: "我常常在日常通勤或放空時，腦海裡自動冒出各種天馬行空的靈感與點子。", en: "During commutes or downtime, imaginative ideas and unexpected connections constantly pop into my head." } },
+      { id: 15, dim: "SN", dir: 1, quick: false, text: { zh: "比起追求嶄新但未經考驗的做法，我傾向採用已經被證明有效的方法。", en: "I prefer proven, reliable methods over brand-new approaches that have not been tested yet." } },
+      { id: 16, dim: "SN", dir: -1, quick: false, text: { zh: "若一份工作每天都在重複固定流程、缺乏創意空間，我很快就會感到失去熱情。", en: "If a job repeats the exact same routine every day with no room for creativity, I quickly lose motivation." } },
+
+      // T / F
+      { id: 17, dim: "TF", dir: 1, quick: true, text: { zh: "做重要決定時，我會優先衡量客觀利弊與邏輯合理性，而非當下的個人情緒。", en: "When making big decisions, I prioritize objective pros, cons, and logic over immediate feelings." } },
+      { id: 18, dim: "TF", dir: -1, quick: true, text: { zh: "即使某個方案在邏輯上最有效率，若會讓團隊成員感到受傷，我也會重新考慮。", en: "Even if a plan is logically the most efficient, I will reconsider it if it hurts someone on the team." } },
+      { id: 19, dim: "TF", dir: 1, quick: true, text: { zh: "當朋友向我傾訴煩惱時，我本能上會先幫對方分析問題出在哪裡、該怎麼解決。", en: "When a friend vents about a problem, my first instinct is to analyze the root cause and offer solutions." } },
+      { id: 20, dim: "TF", dir: -1, quick: true, text: { zh: "我很容易感受到他人的情緒起伏，並會下意識地配合對方的狀態調整語氣。", en: "I easily pick up on others' emotional shifts and instinctively adjust my tone to match their mood." } },
+      { id: 21, dim: "TF", dir: 1, quick: false, text: { zh: "在討論事情時，我認為「對事不對人、直接指出錯誤」比委婉顧及面子更有效。", en: "In discussions, pointing out flaws directly is more effective than sugarcoating things to save face." } },
+      { id: 22, dim: "TF", dir: -1, quick: false, text: { zh: "評價一個選擇好不好時，它是否符合我內心的價值觀與溫度，對我至關重要。", en: "Whether a choice aligns with my personal values and human warmth matters deeply to me." } },
+      { id: 23, dim: "TF", dir: 1, quick: false, text: { zh: "面對爭執時，我能較快抽離情緒，以旁觀者的角度檢視雙方的論點是否站得住腳。", en: "During disagreements, I can detach emotionally and evaluate both sides' arguments objectively." } },
+      { id: 24, dim: "TF", dir: -1, quick: false, text: { zh: "看到感人的故事、影片或別人的真情流露時，我的內心很容易隨之泛起強烈共鳴。", en: "Touching stories, films, or genuine emotional moments easily move me and resonate deeply." } },
+
+      // J / P
+      { id: 25, dim: "JP", dir: 1, quick: true, text: { zh: "出發去旅行前，我喜歡事先規劃好每天的行程、交通與必去清單。", en: "Before a trip, I like mapping out daily itineraries, transit routes, and must-visit spots in advance." } },
+      { id: 26, dim: "JP", dir: -1, quick: true, text: { zh: "比起照表操課，我更喜歡保留彈性，到時候看心情與現場狀況再決定下一步。", en: "Rather than sticking to a strict schedule, I prefer keeping things flexible and deciding in the moment." } },
+      { id: 27, dim: "JP", dir: 1, quick: true, text: { zh: "面對截止日期時，我會提早分配進度並盡量提前完成，以免最後一刻手忙腳亂。", en: "I pace my work early to finish ahead of deadlines and avoid last-minute stress." } },
+      { id: 28, dim: "JP", dir: -1, quick: true, text: { zh: "我常常在截止日期逼近時才靈感爆發，覺得一點點時間壓力反而能激發效率。", en: "I often get my best burst of inspiration right before a deadline—a bit of pressure fuels my focus." } },
+      { id: 29, dim: "JP", dir: 1, quick: false, text: { zh: "我喜歡把待辦事項列成清單，每劃掉一項都會帶給我滿滿的踏實感。", en: "Making to-do lists and checking off completed tasks gives me a strong sense of satisfaction." } },
+      { id: 30, dim: "JP", dir: -1, quick: false, text: { zh: "我習慣同時開啟好幾個有興趣的項目或分頁，再視當下興致切換進度。", en: "I tend to juggle multiple interesting projects or browser tabs at once, switching based on my mood." } },
+      { id: 31, dim: "JP", dir: 1, quick: false, text: { zh: "如果原本約好的計畫在最後一刻被臨時改動，我心裡會覺得有點煩躁。", en: "Last-minute changes to plans that were already set tend to irritate or throw me off." } },
+      { id: 32, dim: "JP", dir: -1, quick: false, text: { zh: "只要事情還沒真正定案，我喜歡保持開放態度，隨時迎接意想不到的新機會。", en: "Until something is final, I like keeping my options open for unexpected opportunities." } },
+
+      // A / O
+      { id: 33, dim: "AO", dir: 1, quick: true, text: { zh: "一旦做出決定，我就會乾脆往前走，很少一直回頭懷疑自己有沒有選錯。", en: "Once I make a decision, I move forward cleanly without constantly second-guessing myself." } },
+      { id: 34, dim: "AO", dir: -1, quick: true, text: { zh: "在重要場合說完話或發完訊息後，我常常會在腦中反覆重播，擔心剛剛表現得不夠好。", en: "After speaking in an important setting or sending a message, I often replay it worrying I could have done better." } },
+      { id: 35, dim: "AO", dir: 1, quick: true, text: { zh: "面對突如其來的壓力或失誤，我通常能很快穩住心態，不會陷入長期的自我懷疑。", en: "Under sudden pressure or setbacks, I stay grounded quickly instead of spiraling into self-doubt." } },
+      { id: 36, dim: "AO", dir: -1, quick: true, text: { zh: "即使是日常小事（例如選餐廳或買東西），我也容易在幾個選項之間猶豫很久。", en: "Even for everyday choices like picking a restaurant or shopping, I often hesitate between options." } },
+      { id: 37, dim: "AO", dir: 1, quick: false, text: { zh: "我對自己的判斷力頗有信心，不太會因為旁人的幾句質疑就動搖立場。", en: "I trust my own judgment and rarely waver just because a few people question my stance." } },
+      { id: 38, dim: "AO", dir: -1, quick: false, text: { zh: "我很在意事情是否做到盡善盡美，只要有一點瑕疵就會在心裡掛念許久。", en: "I care deeply about getting things right—even a tiny flaw lingers in my mind for a long time." } },
+      { id: 39, dim: "AO", dir: 1, quick: false, text: { zh: "晚上躺在床上時，我通常能把白天的煩惱放一邊，不會因為想太多而失眠。", en: "At night, I can usually set aside the day's worries and fall asleep without overthinking." } },
+      { id: 40, dim: "AO", dir: -1, quick: false, text: { zh: "在還沒真正動手之前，我常會先預想各種可能出錯的狀況，導致自己變得緊繃。", en: "Before starting something, I often anticipate everything that could go wrong, making myself tense." } },
+
+      // H / C
+      { id: 41, dim: "HC", dir: 1, quick: true, text: { zh: "在與人互動時，我習慣帶著微笑、柔和的語氣或表情符號，讓對方感到自在。", en: "I naturally use smiles, a gentle tone, or warm emojis to help others feel comfortable around me." } },
+      { id: 42, dim: "HC", dir: -1, quick: true, text: { zh: "剛認識我的人常說我看起來有點距離感或不好親近，其實我只是習慣保持禮貌界線。", en: "New acquaintances often think I seem reserved or distant, though I simply prefer polite boundaries." } },
+      { id: 43, dim: "HC", dir: 1, quick: true, text: { zh: "如果發現群組或聚會中有人落單，我會主動搭話或遞個台階，不想讓對方尷尬。", en: "If I notice someone left out in a group, I proactively include them so they do not feel awkward." } },
+      { id: 44, dim: "HC", dir: -1, quick: true, text: { zh: "我不太喜歡過度的寒暄客套，比起表面熱絡，我更欣賞簡潔、不越界的相處方式。", en: "I dislike excessive small talk and prefer concise, respectful interactions over surface-level warmth." } },
+      { id: 45, dim: "HC", dir: 1, quick: false, text: { zh: "別人對我好或給予幫助時，我會非常熱情且明確地表達感謝與欣賞。", en: "When someone helps me or shows kindness, I express my gratitude warmly and enthusiastically." } },
+      { id: 46, dim: "HC", dir: -1, quick: false, text: { zh: "即使內心很在乎某個人，我在表面上也傾向表現得平靜克制，不太外露情感。", en: "Even when I care deeply about someone, I tend to stay calm and understated on the outside." } },
+      { id: 47, dim: "HC", dir: 1, quick: false, text: { zh: "朋友常覺得我很好相處，有心事或需要安慰時很自然就會想找我聊聊。", en: "Friends find me easy to talk to and naturally come to me when they need comfort or a listening ear." } },
+      { id: 48, dim: "HC", dir: -1, quick: false, text: { zh: "對於不熟悉的人試圖快速拉近關係或打探私事，我本能上會拉起防護牆。", en: "When someone I barely know tries to get too close too fast, I instinctively put up my guard." } }
+    ];
+
+    const GROUP_THEMES = {
+      NT: { name: { zh: "分析家陣營 (NT)", en: "Analysts (NT)" }, shortName: { zh: "分析家 NT", en: "Analysts NT" }, canvasGrad: ["#6d28d9", "#7c3aed", "#4338ca"], canvasAccent: "#7c3aed", canvasSoftBg: "#f5f3ff" },
+      NF: { name: { zh: "外交家陣營 (NF)", en: "Diplomats (NF)" }, shortName: { zh: "外交家 NF", en: "Diplomats NF" }, canvasGrad: ["#059669", "#0d9488", "#15803d"], canvasAccent: "#059669", canvasSoftBg: "#ecfdf5" },
+      SJ: { name: { zh: "守護者陣營 (SJ)", en: "Sentinels (SJ)" }, shortName: { zh: "守護者 SJ", en: "Sentinels SJ" }, canvasGrad: ["#2563eb", "#0284c7", "#4f46e5"], canvasAccent: "#2563eb", canvasSoftBg: "#eff6ff" },
+      SP: { name: { zh: "探險家陣營 (SP)", en: "Explorers (SP)" }, shortName: { zh: "探險家 SP", en: "Explorers SP" }, canvasGrad: ["#d97706", "#ea580c", "#b45309"], canvasAccent: "#d97706", canvasSoftBg: "#fffbeb" }
+    };
+
+    const BASE_TYPES = {
+      INTJ: {
+        group: "NT", partnerBaseMatches: { soulmate: "ENFP", complementary: "ENTP", harmony: "INFJ" },
+        name: { zh: "建築師", en: "Architect" },
+        quote: { zh: "「在紛雜的表象背後，你總能一眼看穿系統的本質與長遠藍圖。」", en: "\"Beneath surface chaos, you see the underlying system and long-term blueprint.\"" },
+        tags: { zh: ["策略思維", "獨立自主", "長遠視野"], en: ["Strategic", "Independent", "Visionary"] },
+        summary: { zh: "你擁有極具穿透力的洞察力與結構化思維，習慣從大局出發規劃長遠目標。對你而言，真正有意義的是把複雜難題拆解並優化到極致。", en: "You combine penetrating insight with structured thinking, naturally planning from the big picture and executing long-term visions with quiet determination." },
+        strengths: { zh: ["具備出色的前瞻性與系統規劃能力，善於化繁為簡", "高度自律與獨立思考，不易受外界雜音左右"], en: ["Exceptional foresight and systems thinking to simplify complexity", "Self-disciplined and independent, rarely swayed by outside noise"] },
+        blindspots: { zh: ["容易對低效率或缺乏邏輯的做法感到不耐", "有時過於專注目標，忽略了身邊人的情感節奏"], en: ["Can grow impatient with inefficiency or illogical approaches", "May focus so intently on goals that others' emotional pacing is overlooked"] },
+        careers: { zh: ["策略顧問", "系統架構師", "產品總監", "投資分析師", "學術研究員"], en: ["Strategy Consultant", "Systems Architect", "Product Director", "Investment Analyst", "Researcher"] },
+        careerNote: { zh: "適合能發揮長遠佈局、高度自主且重視專業深度的領域。", en: "Best suited for autonomous roles requiring deep expertise and long-range strategy." },
+        travel: { zh: "偏好節奏俐落、有明確主題的深度自由行；最佳旅伴是能準時、互相尊重個人時間的人。", en: "Prefers well-paced, themed solo or small-group trips with punctual companions who respect personal space." }
+      },
+      INTP: {
+        group: "NT", partnerBaseMatches: { soulmate: "ENTJ", complementary: "ENFJ", harmony: "INFP" },
+        name: { zh: "邏輯學家", en: "Logician" },
+        quote: { zh: "「世界是一座無窮無盡的謎題庫，而你的好奇心正是解開它的鑰匙。」", en: "\"The world is an endless puzzle, and your curiosity is the master key.\"" },
+        tags: { zh: ["求知若渴", "理性解構", "原創靈感"], en: ["Curious", "Analytical", "Original"] },
+        summary: { zh: "你天生熱愛探索事物的底層原理，腦海中常有源源不絕的假設與創意連結。只要遇到真正感興趣的領域，便能展現驚人的專注力與原創洞察。", en: "Driven to uncover first principles and connect ideas originally, you question convention effortlessly and show remarkable analytical depth on topics you love." },
+        strengths: { zh: ["極強的邏輯推理與抽象建模能力，常能提出跳脫框架的解法", "心胸開放、客觀公正，願意根據新證據修正觀點"], en: ["Sharp logical reasoning and outside-the-box problem solving", "Open-minded and objective, always willing to update views with new evidence"] },
+        blindspots: { zh: ["容易停留在理論推演階段，偶爾缺乏將想法落地的推力", "對重複瑣碎的行政事務容易分心或拖延"], en: ["Can linger in theory and delay turning ideas into finished execution", "Easily distracted by repetitive administrative tasks"] },
+        careers: { zh: ["演算法工程師", "數據科學家", "研究學者", "遊戲機制設計師", "技術寫作人"], en: ["Software Engineer", "Data Scientist", "Researcher", "Game Designer", "Technical Writer"] },
+        careerNote: { zh: "需要大量思考空間、容許實驗與創新探索的環境最能激發你的潛力。", en: "Thrives in environments that reward experimentation, autonomy, and intellectual curiosity." },
+        travel: { zh: "喜歡隨性探索小眾博物館、書店或特色街區；適合能接受臨時改行程的佛系旅伴。", en: "Loves wandering indie bookstores and niche museums with laid-back companions who welcome spontaneous detours." }
+      },
+      ENTJ: {
+        group: "NT", partnerBaseMatches: { soulmate: "INTP", complementary: "INFP", harmony: "ENTP" },
+        name: { zh: "指揮官", en: "Commander" },
+        quote: { zh: "「與其等待機會降臨，你更習慣親手整合資源、開闢道路。」", en: "\"Rather than waiting for opportunity, you rally resources and build the road yourself.\"" },
+        tags: { zh: ["果敢領袖", "效率驅動", "宏觀格局"], en: ["Bold Leader", "Efficiency-Driven", "Big-Picture"] },
+        summary: { zh: "你天生具備領導氣場與目標導向的行動力，能迅速看見瓶頸並提出大刀闊斧的改善方案，帶領身邊的人突破現狀。", en: "You possess natural leadership presence and decisive drive, spotting bottlenecks effortlessly and mobilizing people to turn bold visions into reality." },
+        strengths: { zh: ["決策明快、執行力強，善於整合資源與推動大型計畫", "面對高壓與危機時依然能保持清晰頭腦，扛起責任"], en: ["Decisive execution and talent for mobilizing people and resources", "Stays sharp and accountable under high pressure"] },
+        blindspots: { zh: ["高標準有時會讓合作夥伴感到壓力過大", "在追求速度與成果時，偶爾容易忽略傾聽弱勢聲音"], en: ["High standards can unintentionally pressure teammates", "Speed-focused drive may occasionally overlook quieter perspectives"] },
+        careers: { zh: ["企業高管／創辦人", "管理顧問", "專案總監", "商業開發總監", "律師"], en: ["Executive / Founder", "Management Consultant", "Program Director", "Business Development", "Attorney"] },
+        careerNote: { zh: "適合具挑戰性、能主導決策並直接看見成果回報的舞台。", en: "Excels in high-impact arenas with clear ownership and measurable outcomes." },
+        travel: { zh: "擅長高效安排精華行程、把控預算與時間；適合配合度高且喜歡探索新體驗的旅伴。", en: "Masters high-efficiency itineraries; pairs best with upbeat companions who enjoy discovering top highlights." }
+      },
+      ENTP: {
+        group: "NT", partnerBaseMatches: { soulmate: "INFJ", complementary: "INTJ", harmony: "ENFP" },
+        name: { zh: "辯論家", en: "Debater" },
+        quote: { zh: "「規則是用來重新審視的，每一場思辨都是通往新世界的起點。」", en: "\"Rules are meant to be questioned; every lively debate opens a new frontier.\"" },
+        tags: { zh: ["機智靈活", "創意破框", "思辨高手"], en: ["Quick-Witted", "Rule-Breaker", "Inventive"] },
+        summary: { zh: "你思維敏捷、幽默風趣，總能從意想不到的角度切入話題。你享受觀點碰撞激發出的靈感火花，臨場應變能力極佳。", en: "Quick-witted and inventive, you love approaching ideas from unexpected angles and thrive in lively brainstorming where breakthroughs happen." },
+        strengths: { zh: ["點子源源不絕，極具創新力與危機應變能力", "口才流利、善於說服與連結不同領域的資源"], en: ["Endless stream of fresh ideas and rapid improvisation", "Persuasive communicator skilled at connecting diverse domains"] },
+        blindspots: { zh: ["興趣廣泛，有時會在熱度過後難以堅持收尾細節", "無心之下的犀利吐槽，偶爾可能讓敏感的人誤會"], en: ["May lose interest during routine follow-through after the initial spark", "Playful bluntness can occasionally catch sensitive people off guard"] },
+        careers: { zh: ["創意總監", "連續創業者", "品牌策略師", "媒體／播客主持", "風險投資人"], en: ["Creative Director", "Entrepreneur", "Brand Strategist", "Media Host", "Venture Capitalist"] },
+        careerNote: { zh: "充滿變化、需要不斷創新與跨界溝通的角色最能讓你如魚得水。", en: "Shines in dynamic, fast-moving roles centered on innovation and persuasion." },
+        travel: { zh: "熱愛充滿驚喜與未知的冒險旅程；適合同樣愛嘗鮮、不按牌理出牌的旅伴。", en: "Loves unpredictable adventures and local quirks; best matched with curious, go-with-the-flow companions." }
+      },
+      INFJ: {
+        group: "NF", partnerBaseMatches: { soulmate: "ENTP", complementary: "ENFP", harmony: "INTJ" },
+        name: { zh: "提倡者", en: "Advocate" },
+        quote: { zh: "「你安靜地讀懂人心，並始終懷抱著讓世界更溫柔的理想。」", en: "\"Quietly reading between the lines, you carry a steady vision for a kinder world.\"" },
+        tags: { zh: ["深層共情", "理想主義", "靜水深流"], en: ["Deep Empathy", "Idealistic", "Insightful"] },
+        summary: { zh: "你是細膩而深邃的觀察者，結合了直覺洞察與真誠關懷。外表平靜溫和，內心卻蘊藏著堅定的信念與推動改變的力量。", en: "A rare blend of deep intuition and genuine compassion, you sense unspoken needs effortlessly and seek authentic, meaningful impact." },
+        strengths: { zh: ["具備極高的共情力與洞察力，能看見人與事的深層脈絡", "兼具理想與規劃力，能默默把信念化為具體行動"], en: ["Profound empathy paired with sharp insight into human motives", "Balances idealism with structured follow-through"] },
+        blindspots: { zh: ["容易過度承擔他人的情緒，導致內在能量被悄悄耗盡", "對自己與世界抱有高理想，偶爾會因現實落差感到疲憊"], en: ["Can absorb others' emotions until quietly burning out", "High ideals may lead to frustration when reality falls short"] },
+        careers: { zh: ["心理諮商師", "品牌內容主編", "用戶體驗研究員", "非營利組織策劃", "教育工作者"], en: ["Counselor", "Content Editor", "UX Researcher", "Nonprofit Strategist", "Educator"] },
+        careerNote: { zh: "能結合創意、深度人際連結與社會價值的領域最能帶給你成就感。", en: "Most fulfilled in purpose-driven work uniting creativity and human impact." },
+        travel: { zh: "喜歡富有文化底蘊、風景療癒且節奏舒緩的慢旅行；最佳旅伴是懂得分寸、能陪你安靜看海的人。", en: "Enjoys culturally rich, unhurried slow travel with thoughtful companions who cherish quiet moments." }
+      },
+      INFP: {
+        group: "NF", partnerBaseMatches: { soulmate: "ENFJ", complementary: "ENTJ", harmony: "INFJ" },
+        name: { zh: "調停者", en: "Mediator" },
+        quote: { zh: "「你用溫柔的眼睛看待世界，在內心守護著一座永不褪色的花園。」", en: "\"You view the world with gentle eyes, guarding an inner garden of authenticity.\"" },
+        tags: { zh: ["真誠純粹", "豐富想像", "價值守護"], en: ["Authentic", "Imaginative", "Value-Driven"] },
+        summary: { zh: "你擁有豐富而細膩的內心世界，極度重視忠於自我與真實性。你的溫柔與包容常能讓身邊的人卸下防備、感受到被理解的療癒。", en: "Guided by a rich inner world and strong personal values, you prize authenticity above all and help people feel truly accepted." },
+        strengths: { zh: ["極具同理心與創造力，擅長用文字、藝術或陪伴觸動人心", "忠於內在價值觀，對真正在乎的人與事展現無比真誠"], en: ["Deep creativity and empathy that move others through art or presence", "Fiercely loyal and sincere toward what truly matters"] },
+        blindspots: { zh: ["面對衝突或嚴厲批評時容易內耗，傾向迴避正面對質", "過於追求理想狀態，有時會在現實瑣事中感到無力"], en: ["Sensitive to harsh criticism and tends to avoid direct confrontation", "Can feel drained by mundane logistics when chasing ideals"] },
+        careers: { zh: ["作家／編劇", "插畫／視覺設計師", "藝術治療師", "獨立策展人", "人文社科研究"], en: ["Writer / Screenwriter", "Visual Designer", "Art Therapist", "Curator", "Humanities Researcher"] },
+        careerNote: { zh: "給予高度創作自由、氛圍友善且契合個人理念的工作最能滋養你。", en: "Flourishes in creative, values-aligned spaces with supportive autonomy." },
+        travel: { zh: "鍾情於充滿故事感的小鎮、自然秘境與文藝咖啡館；適合步調悠閒、尊重你隨時停下來拍照的旅伴。", en: "Drawn to storybook towns, nature hideaways, and cozy cafes with unhurried, appreciative companions." }
+      },
+      ENFJ: {
+        group: "NF", partnerBaseMatches: { soulmate: "INFP", complementary: "ISFP", harmony: "ENFP" },
+        name: { zh: "主人公", en: "Protagonist" },
+        quote: { zh: "「你天生帶著光芒，總能看見他人的潛力並溫柔地點亮他們。」", en: "\"You carry natural warmth, seeing hidden potential in others and helping it shine.\"" },
+        tags: { zh: ["鼓舞人心", "凝聚共識", "熱情領航"], en: ["Inspiring", "Unifier", "Warm Leader"] },
+        summary: { zh: "你是充滿感染力的天生協調者與激勵者，擅長讀懂群體氛圍並凝聚眾人向心力，把理想轉化為眾人共鳴的行動。", en: "Charismatic and deeply attuned to group harmony, you inspire people to grow and turn shared ideals into collective momentum." },
+        strengths: { zh: ["卓越的人際溝通與領導魅力，能迅速建立信任與團隊默契", "善於發掘他人優點，是極佳的導師與合作夥伴"], en: ["Magnetic communicator who builds trust and alignment quickly", "Natural mentor who spotlights others' strengths"] },
+        blindspots: { zh: ["有時太習慣照顧所有人的感受，反而忘了先傾聽自己的疲憊", "對他人的期待較高，容易因為關係中的冷淡而暗自失落"], en: ["May overextend caring for everyone else while neglecting self-care", "Can feel quietly hurt when warmth isn't reciprocated"] },
+        careers: { zh: ["人才發展／HR 總監", "公關傳播專家", "教育講師／教練", "社群營運總監", "活動策劃"], en: ["People & Culture Lead", "PR Specialist", "Coach / Educator", "Community Director", "Event Producer"] },
+        careerNote: { zh: "需要大量人際互動、激勵團隊與傳遞正面影響力的職務最適合你。", en: "Thrives in people-centered leadership, coaching, and communication roles." },
+        travel: { zh: "喜歡把大家照顧得妥妥貼貼、一起創造難忘回憶的團體旅行；最適合懂得回饋感謝的旅伴。", en: "Loves memorable group trips where everyone feels cared for and shares gratitude." }
+      },
+      ENFP: {
+        group: "NF", partnerBaseMatches: { soulmate: "INTJ", complementary: "INFJ", harmony: "ENTP" },
+        name: { zh: "競選者", en: "Campaigner" },
+        quote: { zh: "「生活是一場盛大的靈感派對，你總能為平凡日常注入驚喜與溫度。」", en: "\"Life is a grand festival of ideas, and you infuse everyday moments with spark and warmth.\"" },
+        tags: { zh: ["熱情洋溢", "創意無限", "自由靈魂"], en: ["Enthusiastic", "Creative", "Free-Spirited"] },
+        summary: { zh: "你對世界充滿好奇與善意，擅長與各種背景的人迅速打成一片，並用真誠的熱情與創意感染周遭。", en: "Radiating curiosity and warmth, you connect effortlessly across all walks of life and embrace creative possibilities." },
+        strengths: { zh: ["極具感染力與創造力，能輕鬆打破僵局、激發團隊靈感", "高度彈性與同理心，懂得從多元角度欣賞每個人"], en: ["Infectious energy and creativity that spark fresh momentum", "Adaptable and empathetic, celebrating diverse perspectives"] },
+        blindspots: { zh: ["容易同時被太多新鮮事物吸引，導致專注力分散或收尾困難", "情緒起伏較明顯，在感到被束縛或無聊時能量會迅速下降"], en: ["Can juggle too many exciting ideas at once and struggle with routine wrap-up", "Energy dips quickly in rigid or monotonous environments"] },
+        careers: { zh: ["市場行銷創意", "自媒體創作者", "品牌公關", "體驗設計師", "生活風格企劃"], en: ["Creative Marketer", "Content Creator", "Brand PR", "Experience Designer", "Lifestyle Producer"] },
+        careerNote: { zh: "充滿新鮮感、鼓勵自由發揮與多元跨界交流的工作能讓你閃閃發光。", en: "Shines in collaborative, expressive fields full of variety and storytelling." },
+        travel: { zh: "最愛充滿驚喜與人情味的即興之旅，隨時可能和當地人聊成朋友；適合心態開放的旅伴。", en: "Adores spontaneous trips filled with local conversations and surprises alongside open-minded friends." }
+      },
+      ISTJ: {
+        group: "SJ", partnerBaseMatches: { soulmate: "ESFP", complementary: "ESTP", harmony: "ISFJ" },
+        name: { zh: "物流師", en: "Logistician" },
+        quote: { zh: "「承諾在你心中重如千金，你用踏實與精準築起最可靠的基石。」", en: "\"Your word is your bond; you build rock-solid foundations through precision and integrity.\"" },
+        tags: { zh: ["穩重可靠", "一絲不苟", "信守承諾"], en: ["Dependable", "Detail-Oriented", "Principled"] },
+        summary: { zh: "你是秩序、責任感與專業精神的化身，相信事實勝於空談，是身邊親友與團隊在關鍵時刻最信賴的定海神針。", en: "Grounded, thorough, and deeply responsible, you let consistent action speak louder than words and keep everything running smoothly." },
+        strengths: { zh: ["極強的責任心與執行力，說到做到且注重細節品質", "擅長建立清晰制度與流程，確保事務長期穩定運作"], en: ["Unwavering reliability and meticulous attention to quality", "Excels at building clear systems that stand the test of time"] },
+        blindspots: { zh: ["對突如其來的變動或模糊不清的規則容易感到不適", "習慣把責任往自己肩上扛，不太擅長向他人示弱求助"], en: ["Can feel unsettled by abrupt changes or vague expectations", "Tends to shoulder heavy responsibility alone rather than asking for help"] },
+        careers: { zh: ["財務／審計師", "專案管理師", "法務合規專家", "營運總監", "資訊系統管理"], en: ["Finance / Auditor", "Project Manager", "Legal Compliance", "Operations Lead", "Systems Admin"] },
+        careerNote: { zh: "重視精準度、規則清晰且看重長期累積的專業領域最能展現你的價值。", en: "Excels in structured professions that reward accuracy, trust, and steady mastery." },
+        travel: { zh: "行前攻略詳盡周全，交通住宿安排得井井有條；最佳旅伴是守時且尊重計畫的朋友。", en: "Plans seamless logistics in advance; pairs best with punctual companions who appreciate smooth organization." }
+      },
+      ISFJ: {
+        group: "SJ", partnerBaseMatches: { soulmate: "ESFP", complementary: "ESTP", harmony: "ESFJ" },
+        name: { zh: "守衛者", en: "Defender" },
+        quote: { zh: "「你總是靜靜記住別人的喜好，用最細水長流的方式守護所愛之人。」", en: "\"Quietly remembering the little things, you protect the people you love with steady care.\"" },
+        tags: { zh: ["溫柔細心", "默默守護", "踏實溫暖"], en: ["Thoughtful", "Protective", "Steady"] },
+        summary: { zh: "你內心溫柔而堅定，總是在細節裡把一切打點得妥妥貼貼，是團隊與家庭中最令人感到安心的溫暖力量。", en: "Warm, observant, and quietly steadfast, you notice and remember the small details that make others feel deeply cherished." },
+        strengths: { zh: ["觀察入微且極具耐心，總能在他人開口前給予恰到好處的照顧", "做事踏實可靠、配合度高，能營造穩定且令人安心的氛圍"], en: ["Remarkably attentive and patient, anticipating others' needs naturally", "Dependable and supportive, creating a calm sense of belonging"] },
+        blindspots: { zh: ["太習慣把別人的需求排在自己前面，有時會委屈自己而不自知", "面對拒絕他人或正面衝突時，內心容易產生愧疚感"], en: ["Often puts others first to the point of overlooking personal needs", "May feel guilty setting firm boundaries or saying no"] },
+        careers: { zh: ["護理／醫療照護", "客戶成功經理", "行政與人資專員", "教育工作者", "精品服務管理"], en: ["Healthcare Specialist", "Customer Success", "HR & Admin", "Educator", "Hospitality Manager"] },
+        careerNote: { zh: "氣氛和諧、能直接幫助他人並重視細膩品質的工作環境最適合你。", en: "Thrives in supportive, service-oriented environments where care and quality matter." },
+        travel: { zh: "喜歡舒適安心、兼顧美食與風景的質感旅程；最佳旅伴是脾氣溫和且懂得互相照顧的朋友。", en: "Enjoys comfortable, scenic trips with great food alongside kind, considerate companions." }
+      },
+      ESTJ: {
+        group: "SJ", partnerBaseMatches: { soulmate: "ISFP", complementary: "ISTP", harmony: "ISTJ" },
+        name: { zh: "總經理", en: "Executive" },
+        quote: { zh: "「把混亂理出頭緒、把計畫落到實處，是你最游刃有餘的日常。」", en: "\"Turning chaos into order and plans into results is where you shine brightest.\"" },
+        tags: { zh: ["組織高手", "務實果決", "擔當負責"], en: ["Organizer", "Pragmatic", "Accountable"] },
+        summary: { zh: "你是天生的組織者與實幹家，對效率、秩序與明確標準有著高度敏銳，你的正直與擔當讓你自然成為眾人倚重的核心。", en: "A natural organizer and doer, you bring clarity, fairness, and momentum to any group, taking pride in dependable results." },
+        strengths: { zh: ["出色的組織協調與現場掌控力，能高效將想法轉化為具體成果", "原則清晰、敢於承擔，做事講求公平與實際效益"], en: ["Strong operational leadership that turns plans into reality", "Clear principles, fairness, and high accountability"] },
+        blindspots: { zh: ["溝通語氣有時過於直接強勢，容易在無意間帶給他人壓迫感", "習慣依循過往成功經驗，對過於跳躍的創意較易持保留態度"], en: ["Direct communication can occasionally feel intense to more sensitive peers", "May be skeptical of unproven ideas that break established norms"] },
+        careers: { zh: ["營運主管", "供應鏈管理", "金融業務總監", "工程專案經理", "公共行政管理"], en: ["Operations Director", "Supply Chain Lead", "Finance Manager", "Engineering PM", "Public Administration"] },
+        careerNote: { zh: "結構明確、重視績效與團隊執行的管理崗位最能讓你大展身手。", en: "Built for structured leadership roles focused on execution and clear standards." },
+        travel: { zh: "喜歡行程充實、性價比高且安排妥當的旅程；適合配合度高、不優柔寡斷的旅伴。", en: "Loves well-structured, high-value trips with decisive, cooperative travel buddies." }
+      },
+      ESFJ: {
+        group: "SJ", partnerBaseMatches: { soulmate: "ISFP", complementary: "ISTP", harmony: "ISFJ" },
+        name: { zh: "執政官", en: "Consul" },
+        quote: { zh: "「有你在的地方總充滿笑聲與歸屬感，你擅長把每份心意串聯起來。」", en: "\"Wherever you go, warmth and belonging follow—you bring people together effortlessly.\"" },
+        tags: { zh: ["熱心周到", "社交樞紐", "重視和諧"], en: ["Warm Host", "Connector", "Harmony-Driven"] },
+        summary: { zh: "你熱情友善、極具人情味，總能敏銳察覺場上每個人的狀態，樂於成為連結大家的橋樑，並從別人的笑容中獲得能量。", en: "Generous, attentive, and socially attuned, you have a gift for making everyone feel welcome and keeping communities thriving." },
+        strengths: { zh: ["極佳的社交親和力與人脈維繫能力，讓人如沐春風", "細心周到、行動力強，總能把聚會與合作細節打理周全"], en: ["Natural social grace and genuine warmth that put others at ease", "Attentive organizer who handles every detail for the group"] },
+        blindspots: { zh: ["較容易在意他人評價，若遇到冷漠回應容易多想或受傷", "為了維持表面和諧，有時會壓抑自己的真實不滿"], en: ["Can take coldness or criticism personally", "May suppress personal frustration to preserve group harmony"] },
+        careers: { zh: ["公關活動統籌", "客戶關係總監", "婚禮／派對策劃", "教育培訓顧問", "零售與餐飲管理"], en: ["PR & Events Lead", "Client Relations", "Event Planner", "Training Consultant", "Hospitality Lead"] },
+        careerNote: { zh: "充滿人際溫度、重視團隊合作與服務體驗的領域最能發揮你的天賦。", en: "Shines in collaborative, people-facing roles centered on hospitality and connection." },
+        travel: { zh: "最享受與好友熱鬧同行、一起打卡人氣美食與景點；最佳旅伴是好相處且懂得回應熱情的夥伴。", en: "Loves lively group trips exploring popular food and sights with appreciative, upbeat friends." }
+      },
+      ISTP: {
+        group: "SP", partnerBaseMatches: { soulmate: "ESFJ", complementary: "ESTJ", harmony: "ISFP" },
+        name: { zh: "鑑賞家", en: "Virtuoso" },
+        quote: { zh: "「少說多做，在危機與實戰中你總能冷靜找到最俐落的解法。」", en: "\"Action over noise—you stay ice-cool under pressure and find the cleanest fix.\"" },
+        tags: { zh: ["冷靜實戰", "動手高手", "自由俐落"], en: ["Cool-Headed", "Hands-On", "Resourceful"] },
+        summary: { zh: "你是低調而酷帥的實用主義者，面對突發狀況能越急越冷靜，精準抓出關鍵並迅速化解危機。", en: "Practical, observant, and effortlessly composed, you learn best by doing and troubleshoot surprises with surgical precision." },
+        strengths: { zh: ["極強的臨場應變與實作能力，擅長解決具體技術與操作難題", "心態平和冷靜、不愛內耗，對人生抱持務實灑脫的態度"], en: ["Top-tier troubleshooting and hands-on adaptability in real time", "Grounded and pragmatic, rarely bogged down by drama"] },
+        blindspots: { zh: ["不擅長也不愛長篇大論的情感表達，容易讓人摸不透心意", "對過於死板的規矩或長期瑣碎的束縛容易感到厭煩"], en: ["Understated emotional expression can leave others guessing", "Quickly bored by rigid rules or micromanagement"] },
+        careers: { zh: ["軟硬體工程師", "工業／機械設計", "攝影／影音製作", "急診／救護專業", "資安專家"], en: ["Hardware / Software Eng", "Industrial Designer", "Filmmaker / Photo", "Emergency Specialist", "Cybersecurity"] },
+        careerNote: { zh: "重視實戰技術、講求彈性自主且少有繁瑣社交的工作最適合你。", en: "Best suited for autonomous, technical, or hands-on problem-solving roles." },
+        travel: { zh: "喜歡自駕、戶外探險或說走就走的極簡行程；最佳旅伴是獨立自主、不愛抱怨的朋友。", en: "Loves road trips, outdoor adventures, and minimalist itineraries with independent companions." }
+      },
+      ISFP: {
+        group: "SP", partnerBaseMatches: { soulmate: "ESFJ", complementary: "ENFJ", harmony: "INFP" },
+        name: { zh: "探險家", en: "Adventurer" },
+        quote: { zh: "「你用心感受當下的每一縷微風與色彩，把生活過成一首溫柔的詩。」", en: "\"Attuned to every color and breeze, you turn ordinary moments into quiet poetry.\"" },
+        tags: { zh: ["美感敏銳", "溫和自在", "活在當下"], en: ["Aesthetic", "Gentle", "Present-Focused"] },
+        summary: { zh: "你內斂而富有藝術氣息，對生活美學有著天然敏銳度，溫柔真誠不造作，總是透過實際的小舉動傳遞心意。", en: "Artistic, gentle, and deeply present, you have a natural eye for beauty and show care through quiet, heartfelt actions." },
+        strengths: { zh: ["極佳的審美直覺與感官敏銳度，擅長捕捉生活中的美好細節", "心態包容隨和、不愛批判他人，與你相處毫無壓迫感"], en: ["Refined aesthetic sense and appreciation for sensory beauty", "Accepting and easygoing, making others feel completely unjudged"] },
+        blindspots: { zh: ["面對長遠的硬性規劃或高壓競爭時容易感到抗拒", "習慣把委屈藏在心底，不善於為自己爭取權益"], en: ["Resists rigid long-term constraints or cutthroat competition", "May bottle up frustrations instead of speaking up for themselves"] },
+        careers: { zh: ["室內／空間設計", "時尚／平面設計", "花藝／甜點職人", "音樂／影像創作", "自然療癒產業"], en: ["Interior Designer", "Fashion / Graphic Design", "Artisan / Florist", "Music & Video Creator", "Wellness Guide"] },
+        careerNote: { zh: "能自由展現美感、環境舒適且重視個人風格的創意領域最能滋養你。", en: "Thrives in expressive, aesthetic-driven environments with personal freedom." },
+        travel: { zh: "偏愛風景優美、步調緩慢的療癒之旅，隨時停下來喝杯咖啡看夕陽；適合隨性溫和的旅伴。", en: "Loves scenic, slow-paced getaways with spontaneous coffee stops and gentle company." }
+      },
+      ESTP: {
+        group: "SP", partnerBaseMatches: { soulmate: "ISFJ", complementary: "ISTJ", harmony: "ESFP" },
+        name: { zh: "企業家", en: "Entrepreneur" },
+        quote: { zh: "「與其紙上談兵，不如直接上場——你天生屬於充滿活力的現場。」", en: "\"Why just talk theory when you can jump in? You were born for live action.\"" },
+        tags: { zh: ["行動派", "敏銳果敢", "活潑機智"], en: ["Action-Oriented", "Sharp", "Energetic"] },
+        summary: { zh: "你精力充沛、眼明手快，享受當下的刺激與挑戰，擅長在快速變動的局面中迅速拍板並拿下戰果。", en: "Energetic, observant, and bold, you thrive in fast-moving situations where quick thinking and charisma pay off." },
+        strengths: { zh: ["極強的行動力與談判說服力，善於在實戰中抓住商機", "反應迅速、樂觀豁達，能把枯燥的場合瞬間炒熱"], en: ["High-velocity execution, negotiation skills, and opportunity spotting", "Quick reflexes and upbeat energy that liven up any room"] },
+        blindspots: { zh: ["有時過於追求即時爽感，容易忽略長遠風險或細節合約", "面對冗長抽象的理論會議容易失去耐心"], en: ["Can chase immediate thrills while overlooking long-term fine print", "Grows restless during long, abstract meetings"] },
+        careers: { zh: ["商業拓展／頂尖銷售", "創業家", "活動／演藝製作", "金融交易員", "運動與冒險產業"], en: ["Sales & BizDev", "Entrepreneur", "Live Producer", "Trader", "Sports & Adventure"] },
+        careerNote: { zh: "節奏明快、獎勵直接且能讓你親臨第一線互動的舞台最適合你。", en: "Excels in fast-paced, high-energy arenas with direct feedback and action." },
+        travel: { zh: "熱愛戶外運動、夜市美食與精彩夜生活的動感旅程；最佳旅伴是體力好、隨時準備出發的夥伴。", en: "Loves active adventures, street food, and vibrant nightlife with energetic companions." }
+      },
+      ESFP: {
+        group: "SP", partnerBaseMatches: { soulmate: "ISFJ", complementary: "ISTJ", harmony: "ENFP" },
+        name: { zh: "表演者", en: "Entertainer" },
+        quote: { zh: "「你就是快樂本身的製造機，用真誠與熱情把每一天都過得閃閃發光。」", en: "\"A natural spark of joy, you make every ordinary day feel like a celebration.\"" },
+        tags: { zh: ["天生樂天", "氣氛擔當", "享樂美學"], en: ["Joyful", "Life of the Party", "Vibrant"] },
+        summary: { zh: "你熱情開朗、富有生活情趣，善於用笑聲與溫暖化解尷尬，讓和你在一起的每一刻都充滿輕鬆與驚喜。", en: "Vibrant, warm, and wonderfully spontaneous, your laughter puts people at ease and turns moments into lasting memories." },
+        strengths: { zh: ["極具親和力與感染力，是團隊與朋友圈中最受歡迎的開心果", "審美敏銳、應變自然，擅長營造美好的現場氛圍與體驗"], en: ["Effortless charm and warmth that brighten every social circle", "Strong aesthetic flair and natural talent for creating great experiences"] },
+        blindspots: { zh: ["容易因為享受當下而延後處理枯燥的長期規劃或財務細節", "面對冷戰或嚴肅負面的氣氛時容易感到壓抑不知所措"], en: ["May postpone tedious long-term planning while enjoying the present", "Feels drained by cold silence or overly heavy conflict"] },
+        careers: { zh: ["時尚／美妝企劃", "主持／演藝創作", "活動公關", "旅遊體驗官", "品牌社群行銷"], en: ["Fashion / Beauty Lead", "Host / Performer", "Event PR", "Travel Creator", "Social Media Marketing"] },
+        careerNote: { zh: "充滿互動、創意與美感體驗的活潑環境最能釋放你的魅力。", en: "Shines in lively, people-oriented, and experiential creative industries." },
+        travel: { zh: "熱愛美食探索、拍照打卡與充滿驚喜的度假氛圍；最佳旅伴是情緒價值高、愛笑的朋友。", en: "Adores food tours, scenic photo spots, and fun resort vibes with cheerful, upbeat friends." }
+      }
+    };
+
+    const SUBTYPES = [
+      { key: "A-H", ao: "A", hc: "H", prefix: { zh: "爽朗溫暖的", en: "Radiant & Assertive " }, label: { zh: "果斷溫暖", en: "Assertive Warm" } },
+      { key: "A-C", ao: "A", hc: "C", prefix: { zh: "冷靜果斷的", en: "Composed & Assertive " }, label: { zh: "果斷高冷", en: "Assertive Cool" } },
+      { key: "O-H", ao: "O", hc: "H", prefix: { zh: "細膩溫暖的", en: "Thoughtful & Warm " }, label: { zh: "糾結溫暖", en: "Overthinking Warm" } },
+      { key: "O-C", ao: "O", hc: "C", prefix: { zh: "敏銳克制的", en: "Discerning & Cool " }, label: { zh: "糾結高冷", en: "Overthinking Cool" } }
+    ];
+
+    const AO_DETAILS = {
+      A: {
+        badge: { zh: "A・果斷型 (Assertive)", en: "A · Assertive" },
+        badgeClass: "badge-ao-A",
+        shortTag: { zh: "果斷篤定", en: "Decisive" },
+        desc: { zh: "面對選擇或壓力時能快速整理思緒並果敢拍板，不太容易陷入無止境的自我懷疑，內在穩定感讓你特別可靠。", en: "Decisive and self-assured under pressure. You commit cleanly without endless self-doubt—making you a steady anchor." },
+        strength: { zh: "心理韌性強、決策俐落，面對外界雜音與突發狀況能迅速穩住陣腳", en: "Strong emotional resilience and clean decision-making under stress" },
+        blindspot: { zh: "有時因為太快下判斷或過於自信，可能忽略了潛在微小風險或他人隱晦擔憂", en: "Moving fast can occasionally gloss over subtle risks or quieter concerns" }
+      },
+      O: {
+        badge: { zh: "O・糾結型 (Overthinking)", en: "O · Overthinking" },
+        badgeClass: "badge-ao-O",
+        shortTag: { zh: "細膩審慎", en: "Reflective" },
+        desc: { zh: "做決定前後習慣反覆推敲各種可能性，追求更高的完成度與零失誤，善於提前看見別人忽略的細節與隱患。", en: "Careful, reflective, and detail-conscious. You weigh possibilities thoroughly and spot blind spots others miss." },
+        strength: { zh: "思慮周密、對品質與細節有高度自覺，善於提前預判並修正潛在漏洞", en: "Thorough, self-aware, and skilled at catching potential pitfalls early" },
+        blindspot: { zh: "容易在選擇與事後回顧中過度內耗，建議練習接納「先完成、再完美」的節奏", en: "Prone to mental replay—practicing done-over-perfect brings huge relief" }
+      }
+    };
+
+    const HC_DETAILS = {
+      H: {
+        badge: { zh: "H・溫暖型 (Warm)", en: "H · Warm" },
+        badgeClass: "badge-hc-H",
+        shortTag: { zh: "溫暖親和", en: "Warm" },
+        desc: { zh: "在待人接物上散發自然的親切與溫度，傾向釋出善意、照顧對方情緒，讓人相處時感到放鬆被接納。", en: "Naturally approachable and considerate. You radiate goodwill and emotional warmth that helps people relax quickly." },
+        strength: { zh: "極具親和力與情緒感知力，能迅速拉近人際距離並營造友善氛圍", en: "High approachability and emotional warmth that foster instant rapport" },
+        blindspot: { zh: "偶爾會因為顧及對方感受而難以直接拒絕，記得為自己保留清晰的情緒邊界", en: "May find it hard to say no—maintaining gentle boundaries protects your energy" }
+      },
+      C: {
+        badge: { zh: "C・高冷型 (Cool)", en: "C · Cool" },
+        badgeClass: "badge-hc-C",
+        shortTag: { zh: "克制有界", en: "Composed" },
+        desc: { zh: "社交風格偏向克制、清爽且界線分明。對不熟的人保持禮貌距離，把最真誠的忠誠留給真正走進內心的小圈子。", en: "Composed, selective, and boundary-conscious. You skip superficial small talk and save deep loyalty for your trusted circle." },
+        strength: { zh: "人際界線清晰、情緒克制不盲從，能維持客觀清醒且不消耗自我的社交品質", en: "Clear personal boundaries and calm composure that prevent social burnout" },
+        blindspot: { zh: "初見面時容易被誤以為難以親近，在重要關係中適度外露一點肯定會讓彼此更順暢", en: "Can seem hard to read at first—sharing small verbal affirmations strengthens close bonds" }
+      }
+    };
+
+    const ALL_64_TYPES = [];
+    Object.entries(BASE_TYPES).forEach(([baseCode, baseInfo]) => {
+      SUBTYPES.forEach(sub => {
+        ALL_64_TYPES.push({
+          fullCode: `${baseCode}-${sub.key}`,
+          baseCode,
+          aoCode: sub.ao,
+          hcCode: sub.hc,
+          subKey: sub.key,
+          subObj: sub,
+          group: baseInfo.group,
+          baseInfo,
+          theme: GROUP_THEMES[baseInfo.group]
+        });
+      });
+    });
+
+    function getFullTitle(baseCode, aoCode, hcCode, lang) {
+      const sub = SUBTYPES.find(s => s.ao === aoCode && s.hc === hcCode);
+      const base = BASE_TYPES[baseCode];
+      return `${sub.prefix[lang]}${base.name[lang]}`;
+    }
+
+    function getTypeTags(baseCode, aoCode, hcCode, lang) {
+      return [
+        ...BASE_TYPES[baseCode].tags[lang],
+        AO_DETAILS[aoCode].shortTag[lang],
+        HC_DETAILS[hcCode].shortTag[lang]
+      ];
+    }
+
+    /**
+     * =========================================================================
+     * 3. SUITABLE PARTNER RECOMMENDATION ENGINE (64-TYPE)
+     * =========================================================================
+     */
+    function getPartnerRecommendations(fullCode) {
+      const [baseCode, aoCode, hcCode] = fullCode.split("-");
+      const matches = BASE_TYPES[baseCode].partnerBaseMatches;
+
+      const soulmateAO = "A";
+      const soulmateHC = "H";
+      const compAO = aoCode === "A" ? "O" : "A";
+      const compHC = hcCode === "H" ? "C" : "H";
+      const harmAO = aoCode;
+      const harmHC = "H";
+
+      const buildItem = (categoryKey, targetBase, targetAO, targetHC, score) => {
+        const targetCode = `${targetBase}-${targetAO}-${targetHC}`;
+        const targetItem = ALL_64_TYPES.find(t => t.fullCode === targetCode);
+
+        const catMeta = {
+          soulmate: { badge: { zh: "靈魂共鳴型", en: "Soul Resonance" }, cls: "cat-soul" },
+          complementary: { badge: { zh: "互補成長型", en: "Complementary" }, cls: "cat-comp" },
+          harmony: { badge: { zh: "默契日常型", en: "Daily Harmony" }, cls: "cat-harm" }
+        }[categoryKey];
+
+        const aoZh = (aoCode === "O" && targetAO === "A")
+          ? "對方的果斷 (A) 能穩穩接住你的細膩糾結 (O)，幫你減少內耗"
+          : (aoCode === "A" && targetAO === "O")
+            ? "對方的細膩審慎 (O) 能補齊你果斷 (A) 時可能忽略的情感細節"
+            : (aoCode === "A")
+              ? "兩人皆屬果斷型 (A)，溝通直球俐落、不易陷入猜忌冷戰"
+              : "兩人皆屬細膩型 (O)，特別懂彼此內心的敏感與在意";
+
+        const hcZh = (hcCode === "C" && targetHC === "H")
+          ? "，加上對方自然的溫暖 (H)，能輕鬆融化你的外在防備。"
+          : (hcCode === "H" && targetHC === "C")
+            ? "，而對方克制有界 (C) 的專一，會讓你感受到被珍視的安全感。"
+            : "，同為溫暖型 (H) 讓日常互動充滿雙向奔赴的善意與笑聲。";
+
+        const aoEn = (aoCode === "O" && targetAO === "A")
+          ? "Their Assertive (A) steadiness calms your Overthinking (O) moments"
+          : (aoCode === "A" && targetAO === "O")
+            ? "Their thoughtful (O) care balances your fast Assertive (A) pace"
+            : (aoCode === "A")
+              ? "Both being Assertive (A) keeps communication direct and drama-free"
+              : "Both being Reflective (O) creates deep mutual understanding";
+
+        const hcEn = (hcCode === "C" && targetHC === "H")
+          ? ", while their Warmth (H) gently melts your reserved exterior."
+          : (hcCode === "H" && targetHC === "C")
+            ? ", while their Cool (C) selectivity makes their loyalty feel deeply reassuring."
+            : ", and shared Warmth (H) fills everyday life with mutual affection.";
+
+        const tips = {
+          soulmate: { zh: "保持定期深度聊天，把內心真實想法直接說出來，默契會越磨越深。", en: "Keep up regular deep talks and share your needs openly to deepen your bond." },
+          complementary: { zh: "遇到步調不同時先欣賞彼此差異，把「不一樣」當成互相補位的超能力。", en: "Treat your differences as complementary strengths rather than friction points." },
+          harmony: { zh: "偶爾一起嘗試跳脫日常的小冒險，能讓安穩的關係持續保有新鮮感。", en: "Add small spontaneous adventures now and then to keep your cozy rhythm sparkling." }
+        }[categoryKey];
+
+        return {
+          code: targetCode,
+          item: targetItem,
+          score,
+          badge: catMeta.badge,
+          badgeCls: catMeta.cls,
+          reason: {
+            zh: `${targetBase} 與你的 ${baseCode} 在核心價值與思維節奏上高度契合。${aoZh}${hcZh}`,
+            en: `${targetBase} naturally clicks with your ${baseCode} mindset. ${aoEn}${hcEn}`
+          },
+          tip: tips
+        };
+      };
+
+      return [
+        buildItem("soulmate", matches.soulmate, soulmateAO, soulmateHC, 96),
+        buildItem("complementary", matches.complementary, compAO, compHC, 92),
+        buildItem("harmony", matches.harmony, harmAO, harmHC, 89)
+      ];
+    }
+
+    /**
+     * =========================================================================
+     * 4. APPLICATION STATE, NAVIGATION & BILINGUAL ENGINE
+     * =========================================================================
+     */
+    const state = {
+      lang: "zh",
+      currentView: "home",
+      pendingNavTarget: null,
+      mode: "quick",
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      isTransitioning: false,
+      lastResult: null,
+      encSearch: "",
+      encGroup: "ALL",
+      encSub: "ALL",
+      activeDetailCode: null,
+      activePosterSource: null,
+      currentPosterDataUrl: "",
+      currentPosterFilename: "MBTI64_Poster.png"
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+    }
+
+    function initApp() {
+      selectMode("quick");
+      setLanguage("zh");
+      updateNavUI();
+      updateEncyclopediaFilterUI();
+      renderEncyclopediaGrid();
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closePosterModal();
+          closeDetailModal();
+          closeRestartModal();
+          closeProModal();
+        }
+      });
+    }
+
+    function navigateTo(view) {
+      if (view === state.currentView) return;
+
+      if (view === "result" && !state.lastResult) {
+        showToast(t("toastNeedTest"));
+        return;
+      }
+
+      if (state.currentView === "quiz" && Object.keys(state.answers).length > 0) {
+        state.pendingNavTarget = view;
+        openRestartModal();
+        return;
+      }
+
+      performNavigation(view);
+    }
+
+    function performNavigation(view) {
+      state.currentView = view;
+      ["home", "quiz", "result", "encyclopedia"].forEach(v => {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("hidden", v !== view);
+      });
+      updateNavUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateNavUI() {
+      const resultBtn = document.getElementById("nav-btn-result");
+      if (resultBtn) {
+        resultBtn.classList.toggle("hidden", !state.lastResult);
+      }
+
+      const map = {
+        home: document.getElementById("nav-btn-home"),
+        encyclopedia: document.getElementById("nav-btn-encyclopedia"),
+        result: document.getElementById("nav-btn-result")
+      };
+
+      Object.entries(map).forEach(([key, btn]) => {
+        if (!btn) return;
+        const isActive = (state.currentView === key) || (state.currentView === "quiz" && key === "home");
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      document.getElementById("mode-btn-quick").classList.toggle("selected", mode === "quick");
+      document.getElementById("mode-btn-full").classList.toggle("selected", mode === "full");
+    }
+
+    function renderAccordionDimensions() {
+      const lang = state.lang;
+      document.getElementById("acc-dimensions-body").innerHTML = DIM_GUIDES.map(g => `
+        <div class="dim-guide-item ${g.cls}">
+          <h4>${lang === "zh" ? g.zhTitle : g.enTitle}</h4>
+          <p>${lang === "zh" ? g.zhDesc : g.enDesc}</p>
+        </div>
+      `).join("");
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById("icon-" + id);
+      const isOpen = el.style.maxHeight && el.style.maxHeight !== "0px";
+      if (isOpen) {
+        el.style.maxHeight = "0px";
+        el.style.opacity = "0";
+        icon.style.transform = "rotate(0deg)";
+      } else {
+        el.style.maxHeight = (el.scrollHeight + 120) + "px";
+        el.style.opacity = "1";
+        icon.style.transform = "rotate(180deg)";
+      }
+    }
+
+    function setLanguage(lang) {
+      if (lang !== "zh" && lang !== "en") return;
+      state.lang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+      document.title = t("pageTitle");
+
+      document.getElementById("lang-btn-zh").classList.toggle("active", lang === "zh");
+      document.getElementById("lang-btn-en").classList.toggle("active", lang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+
+      const searchInput = document.getElementById("enc-search-input");
+      if (searchInput) searchInput.placeholder = t("searchPlaceholder");
+      const proEmail = document.getElementById("pro-email");
+      if (proEmail) proEmail.placeholder = t("proEmailPlaceholder");
+      const proNote = document.getElementById("pro-note");
+      if (proNote) proNote.placeholder = t("proNotePlaceholder");
+
+      updateProPriceUI();
+      renderAccordionDimensions();
+
+      if (state.currentView === "quiz" && state.questions.length > 0) {
+        document.getElementById("quiz-mode-badge").textContent = state.mode === "quick" ? t("modeQuickShort") : t("modeFullShort");
+        renderQuestion("none");
+      }
+      if (state.lastResult) {
+        renderResultView(state.lastResult);
+      }
+      renderEncyclopediaGrid();
+
+      if (state.activeDetailCode && !document.getElementById("detail-modal").classList.contains("hidden")) {
+        openDetailModal(state.activeDetailCode, true);
+      }
+      if (state.activePosterSource && !document.getElementById("poster-modal").classList.contains("hidden")) {
+        if (state.activePosterSource.type === "result") openResultPoster();
+        else openPosterFromDetail();
+      }
+      if (!document.getElementById("pro-modal").classList.contains("hidden")) {
+        populateProAttachedBadge();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. QUIZ ENGINE & 6-DIMENSION SCORING
+     * =========================================================================
+     */
+    function buildQuestionList(mode) {
+      const filtered = mode === "quick" ? ALL_QUESTIONS.filter(q => q.quick) : [...ALL_QUESTIONS];
+      const buckets = {};
+      DIMENSIONS.forEach(d => { buckets[d.key] = []; });
+      filtered.forEach(q => { buckets[q.dim].push(q); });
+
+      const interleaved = [];
+      const maxLen = Math.max(...Object.values(buckets).map(arr => arr.length));
+      for (let i = 0; i < maxLen; i++) {
+        DIMENSIONS.forEach(d => {
+          if (buckets[d.key][i]) interleaved.push(buckets[d.key][i]);
+        });
+      }
+      return interleaved;
+    }
+
+    function startQuiz() {
+      state.questions = buildQuestionList(state.mode);
+      state.currentIndex = 0;
+      state.answers = {};
+      state.isTransitioning = false;
+      state.pendingNavTarget = null;
+
+      document.getElementById("quiz-mode-badge").textContent = state.mode === "quick" ? t("modeQuickShort") : t("modeFullShort");
+      performNavigation("quiz");
+      renderQuestion("next");
+    }
+
+    function renderQuestion(direction) {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const currentNum = state.currentIndex + 1;
+      const answeredCount = Object.keys(state.answers).length;
+      const percent = Math.round((answeredCount / total) * 100);
+
+      document.getElementById("quiz-counter").textContent = `${currentNum} / ${total}`;
+      document.getElementById("quiz-percent").textContent = `${percent}%`;
+      document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
+
+      const dimObj = DIMENSIONS.find(d => d.key === q.dim);
+      document.getElementById("quiz-dim-tag").textContent = `Q${currentNum} · ${dimObj ? dimObj.name[state.lang] : ""}`;
+      document.getElementById("quiz-question-text").textContent = q.text[state.lang];
+
+      if (direction !== "none") {
+        const card = document.getElementById("quiz-card");
+        card.classList.remove("animate-next", "animate-prev");
+        void card.offsetWidth;
+        card.classList.add(direction === "prev" ? "animate-prev" : "animate-next");
+      }
+
+      document.getElementById("btn-prev").disabled = state.currentIndex === 0;
+
+      const selectedVal = state.answers[q.id];
+      const options = [
+        { val:  2, label: t("likertSA"), cls: "lg agree-2" },
+        { val:  1, label: t("likertA"),  cls: "md agree-1" },
+        { val:  0, label: t("likertN"),  cls: "sm neutral" },
+        { val: -1, label: t("likertD"),  cls: "md disagree-1" },
+        { val: -2, label: t("likertSD"), cls: "lg disagree-2" }
+      ];
+
+      document.getElementById("likert-container").innerHTML = options.map(opt => {
+        const isSelected = selectedVal === opt.val;
+        return `
+          <button type="button" aria-label="${opt.label}" onclick="selectAnswer(${opt.val})"
+            class="likert-dot ${opt.cls} ${isSelected ? "selected" : ""}">
+            ${isSelected ? `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectAnswer(value) {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+
+      const q = state.questions[state.currentIndex];
+      state.answers[q.id] = value;
+      renderQuestion("none");
+
+      const total = state.questions.length;
+      setTimeout(() => {
+        if (state.currentIndex < total - 1) {
+          state.currentIndex++;
+          renderQuestion("next");
+        } else {
+          calculateAndShowResult();
+        }
+        state.isTransitioning = false;
+      }, 210);
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0 && !state.isTransitioning) {
+        state.currentIndex--;
+        renderQuestion("prev");
+      }
+    }
+
+    function calculateAndShowResult() {
+      const dimResults = {};
+      DIMENSIONS.forEach(dim => {
+        const dimQuestions = state.questions.filter(q => q.dim === dim.key);
+        const maxOffset = dimQuestions.length * 2;
+        let rawOffset = 0;
+        let tieBreaker = 0;
+
+        dimQuestions.forEach((q, idx) => {
+          const val = state.answers[q.id] !== undefined ? state.answers[q.id] : 0;
+          const contrib = val * q.dir;
+          rawOffset += contrib;
+          tieBreaker += contrib * (1 + (dimQuestions.length - idx) * 0.01);
+        });
+
+        let firstPct = Math.round(((rawOffset + maxOffset) / (2 * maxOffset)) * 100);
+        firstPct = Math.max(0, Math.min(100, firstPct));
+        const secondPct = 100 - firstPct;
+
+        let winner;
+        if (rawOffset > 0) winner = dim.first;
+        else if (rawOffset < 0) winner = dim.second;
+        else if (tieBreaker > 0) winner = dim.first;
+        else if (tieBreaker < 0) winner = dim.second;
+        else winner = { EI: "I", SN: "N", TF: "F", JP: "P", AO: "O", HC: "H" }[dim.key];
+
+        dimResults[dim.key] = { ...dim, rawOffset, firstPct, secondPct, winner };
+      });
+
+      const baseCode = dimResults.EI.winner + dimResults.SN.winner + dimResults.TF.winner + dimResults.JP.winner;
+      const aoCode = dimResults.AO.winner;
+      const hcCode = dimResults.HC.winner;
+      const fullCode = `${baseCode}-${aoCode}-${hcCode}`;
+
+      state.lastResult = {
+        fullCode,
+        baseCode,
+        aoCode,
+        hcCode,
+        mode: state.mode,
+        dimResults
+      };
+
+      renderResultView(state.lastResult);
+      performNavigation("result");
+    }
+
+    function renderResultView(res) {
+      const lang = state.lang;
+      const { fullCode, baseCode, aoCode, hcCode, mode, dimResults } = res;
+      const baseInfo = BASE_TYPES[baseCode];
+      const theme = GROUP_THEMES[baseInfo.group];
+      const fullTitle = getFullTitle(baseCode, aoCode, hcCode, lang);
+      const tags = getTypeTags(baseCode, aoCode, hcCode, lang);
+
+      document.getElementById("result-hero-card").className = `card result-hero faction-${baseInfo.group}`;
+      document.getElementById("res-group-name").textContent = theme.name[lang];
+      document.getElementById("res-mode-label").textContent = mode === "quick" ? t("modeQuickLabel") : t("modeFullLabel");
+      document.getElementById("res-code").textContent = fullCode;
+      document.getElementById("res-title").textContent = fullTitle;
+      document.getElementById("res-quote").textContent = baseInfo.quote[lang];
+
+      document.getElementById("res-tags").innerHTML = tags.map(tg => `<span class="hero-tag"># ${tg}</span>`).join("");
+
+      document.getElementById("res-spectrum-list").innerHTML = DIMENSIONS.map(d => {
+        const r = dimResults[d.key];
+        const isFirstWin = r.winner === r.first;
+        return `
+          <div>
+            <div class="spectrum-row-head">
+              <div class="spectrum-side ${isFirstWin ? "win" : "lose"}">
+                <span>${d.firstLabel[lang]}</span>
+                <span class="spectrum-pct ${isFirstWin ? "win" : ""}">${r.firstPct}%</span>
+              </div>
+              <span class="spectrum-mid">${d.name[lang]}</span>
+              <div class="spectrum-side ${!isFirstWin ? "win" : "lose"}">
+                <span class="spectrum-pct ${!isFirstWin ? "win" : ""}">${r.secondPct}%</span>
+                <span>${d.secondLabel[lang]}</span>
+              </div>
+            </div>
+            <div class="spectrum-track">
+              <div class="spectrum-seg" style="width:${r.firstPct}%;background:${isFirstWin ? d.hex : "#cbd5e1"};"></div>
+              <div class="spectrum-divider"></div>
+              <div class="spectrum-seg" style="width:${r.secondPct}%;background:${!isFirstWin ? d.hex : "#cbd5e1"};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("res-base-heading").textContent = lang === "zh"
+        ? `${baseCode}・${baseInfo.name.zh}的核心特質`
+        : `${baseCode} · Core ${baseInfo.name.en} Traits`;
+      document.getElementById("res-base-desc").textContent = baseInfo.summary[lang];
+
+      const aoDetail = AO_DETAILS[aoCode];
+      const hcDetail = HC_DETAILS[hcCode];
+
+      const aoBadge = document.getElementById("res-ao-badge");
+      aoBadge.textContent = aoDetail.badge[lang];
+      aoBadge.className = `subtype-badge ${aoDetail.badgeClass}`;
+      document.getElementById("res-ao-desc").textContent = aoDetail.desc[lang];
+
+      const hcBadge = document.getElementById("res-hc-badge");
+      hcBadge.textContent = hcDetail.badge[lang];
+      hcBadge.className = `subtype-badge ${hcDetail.badgeClass}`;
+      document.getElementById("res-hc-desc").textContent = hcDetail.desc[lang];
+
+      // Partner Recommendations
+      const partners = getPartnerRecommendations(fullCode);
+      document.getElementById("res-partner-cards").innerHTML = partners.map(p => {
+        const pTitle = getFullTitle(p.item.baseCode, p.item.aoCode, p.item.hcCode, lang);
+        return `
+          <button type="button" class="partner-card" onclick="openDetailModal('${p.code}')">
+            <div>
+              <div class="partner-top">
+                <span class="partner-cat ${p.badgeCls}">${p.badge[lang]}</span>
+                <span class="partner-score">${p.score}% Match</span>
+              </div>
+              <div class="partner-code">${p.code}</div>
+              <div class="partner-title">${pTitle}</div>
+              <p class="partner-reason">${p.reason[lang]}</p>
+            </div>
+            <div class="partner-tip-box">
+              <div><strong style="color:var(--text-main);">${t("partnerTipLabel")}</strong>${p.tip[lang]}</div>
+              <div class="partner-link">${t("viewDetailHint")}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const strengths = [...baseInfo.strengths[lang], aoDetail.strength[lang], hcDetail.strength[lang]];
+      const blindspots = [...baseInfo.blindspots[lang], aoDetail.blindspot[lang], hcDetail.blindspot[lang]];
+
+      document.getElementById("res-strengths").innerHTML = strengths.map(item => `
+        <li><span class="bullet-dot" style="background:#10b981;"></span><span>${item}</span></li>
+      `).join("");
+
+      document.getElementById("res-blindspots").innerHTML = blindspots.map(item => `
+        <li><span class="bullet-dot" style="background:#f59e0b;"></span><span>${item}</span></li>
+      `).join("");
+
+      document.getElementById("res-careers").innerHTML = baseInfo.careers[lang].map(job => `<span class="career-chip">${job}</span>`).join("");
+      document.getElementById("res-career-note").textContent = baseInfo.careerNote[lang];
+      document.getElementById("res-travel").textContent = baseInfo.travel[lang];
+
+      document.getElementById("pro-preview-code").textContent = fullCode;
+      updateProPriceUI();
+    }
+
+    /**
+     * =========================================================================
+     * 6. 64-TYPE DIRECTORY & DETAIL MODAL
+     * =========================================================================
+     */
+    function handleEncyclopediaSearch(val) {
+      state.encSearch = val.trim();
+      document.getElementById("enc-search-clear").classList.toggle("hidden", state.encSearch.length === 0);
+      renderEncyclopediaGrid();
+    }
+
+    function clearEncyclopediaSearch() {
+      document.getElementById("enc-search-input").value = "";
+      handleEncyclopediaSearch("");
+    }
+
+    function setEncyclopediaGroup(group) {
+      state.encGroup = group;
+      updateEncyclopediaFilterUI();
+      renderEncyclopediaGrid();
+    }
+
+    function setEncyclopediaSub(sub) {
+      state.encSub = sub;
+      updateEncyclopediaFilterUI();
+      renderEncyclopediaGrid();
+    }
+
+    function resetEncyclopediaFilters() {
+      state.encSearch = "";
+      state.encGroup = "ALL";
+      state.encSub = "ALL";
+      document.getElementById("enc-search-input").value = "";
+      document.getElementById("enc-search-clear").classList.add("hidden");
+      updateEncyclopediaFilterUI();
+      renderEncyclopediaGrid();
+    }
+
+    function updateEncyclopediaFilterUI() {
+      document.querySelectorAll("#enc-group-tabs .filter-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-group") === state.encGroup);
+      });
+      document.querySelectorAll("#enc-subtype-tabs .filter-chip").forEach(btn => {
+        btn.classList.toggle("sub-active", btn.getAttribute("data-sub") === state.encSub);
+      });
+    }
+
+    function renderEncyclopediaGrid() {
+      const lang = state.lang;
+      const q = state.encSearch.toLowerCase();
+      const qCompact = q.replace(/-/g, "");
+
+      const filtered = ALL_64_TYPES.filter(item => {
+        if (state.encGroup !== "ALL" && item.group !== state.encGroup) return false;
+        if (state.encSub !== "ALL" && item.subKey !== state.encSub) return false;
+        if (q) {
+          const hay = [
+            item.fullCode,
+            item.fullCode.replace(/-/g, ""),
+            getFullTitle(item.baseCode, item.aoCode, item.hcCode, "zh"),
+            getFullTitle(item.baseCode, item.aoCode, item.hcCode, "en"),
+            item.subObj.label.zh,
+            item.subObj.label.en,
+            ...item.baseInfo.tags.zh,
+            ...item.baseInfo.tags.en,
+            ...item.baseInfo.careers.zh,
+            ...item.baseInfo.careers.en
+          ].join(" ").toLowerCase();
+
+          if (!hay.includes(q) && !hay.includes(qCompact)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("enc-count").textContent = filtered.length;
+      const grid = document.getElementById("enc-grid");
+      const empty = document.getElementById("enc-empty");
+
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      grid.classList.remove("hidden");
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(item => {
+        const title = getFullTitle(item.baseCode, item.aoCode, item.hcCode, lang);
+        const tags = getTypeTags(item.baseCode, item.aoCode, item.hcCode, lang);
+        const cleanQuote = item.baseInfo.quote[lang].replace(/[「」"]/g, "");
+        return `
+          <button type="button" class="enc-card" onclick="openDetailModal('${item.fullCode}')">
+            <div class="enc-stripe stripe-${item.group}"></div>
+            <div class="enc-body">
+              <div>
+                <div class="enc-top">
+                  <span class="enc-code">${item.fullCode}</span>
+                  <span class="enc-group-badge gb-${item.group}">${item.theme.shortName[lang]}</span>
+                </div>
+                <div class="enc-title">${title}</div>
+                <p class="enc-quote">${cleanQuote}</p>
+              </div>
+              <div class="enc-tags">
+                ${tags.slice(0, 3).map(tg => `<span class="enc-tag">${tg}</span>`).join("")}
+                <span class="enc-tag sub">${item.subObj.label[lang]}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openDetailModal(fullCode, keepScroll) {
+      const item = ALL_64_TYPES.find(x => x.fullCode === fullCode);
+      if (!item) return;
+      state.activeDetailCode = fullCode;
+
+      const lang = state.lang;
+      const { baseCode, aoCode, hcCode, baseInfo, theme } = item;
+      const aoDetail = AO_DETAILS[aoCode];
+      const hcDetail = HC_DETAILS[hcCode];
+
+      document.getElementById("detail-header").className = `faction-${baseInfo.group}`;
+      document.getElementById("detail-group").textContent = theme.name[lang];
+      document.getElementById("detail-code").textContent = fullCode;
+      document.getElementById("detail-title").textContent = getFullTitle(baseCode, aoCode, hcCode, lang);
+      document.getElementById("detail-quote").textContent = baseInfo.quote[lang];
+
+      const tags = getTypeTags(baseCode, aoCode, hcCode, lang);
+      document.getElementById("detail-tags").innerHTML = tags.map(tg => `<span class="career-chip"># ${tg}</span>`).join("");
+
+      document.getElementById("detail-base-desc").textContent = baseInfo.summary[lang];
+
+      const aoBadge = document.getElementById("detail-ao-badge");
+      aoBadge.textContent = aoDetail.badge[lang];
+      aoBadge.className = `subtype-badge ${aoDetail.badgeClass}`;
+      document.getElementById("detail-ao-desc").textContent = aoDetail.desc[lang];
+
+      const hcBadge = document.getElementById("detail-hc-badge");
+      hcBadge.textContent = hcDetail.badge[lang];
+      hcBadge.className = `subtype-badge ${hcDetail.badgeClass}`;
+      document.getElementById("detail-hc-desc").textContent = hcDetail.desc[lang];
+
+      const partners = getPartnerRecommendations(fullCode);
+      document.getElementById("detail-partner-list").innerHTML = partners.map(p => {
+        const pTitle = getFullTitle(p.item.baseCode, p.item.aoCode, p.item.hcCode, lang);
+        return `
+          <button type="button" onclick="openDetailModal('${p.code}')"
+            style="width:100%;text-align:left;background:#fff;border:1px solid #fecdd3;border-radius:12px;padding:11px 13px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong style="font-size:14px;color:var(--text-main);">${p.code}</strong>
+                <span style="font-size:12px;color:var(--text-body);font-weight:600;">${pTitle}</span>
+              </div>
+              <span class="partner-cat ${p.badgeCls}">${p.badge[lang]} · ${p.score}%</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">${p.reason[lang]}</p>
+          </button>
+        `;
+      }).join("");
+
+      const strengths = [...baseInfo.strengths[lang], aoDetail.strength[lang], hcDetail.strength[lang]];
+      const blindspots = [...baseInfo.blindspots[lang], aoDetail.blindspot[lang], hcDetail.blindspot[lang]];
+
+      document.getElementById("detail-strengths").innerHTML = strengths.map(s => `
+        <li style="font-size:12.5px;"><span class="bullet-dot" style="background:#10b981;"></span><span>${s}</span></li>
+      `).join("");
+
+      document.getElementById("detail-blindspots").innerHTML = blindspots.map(b => `
+        <li style="font-size:12.5px;"><span class="bullet-dot" style="background:#f59e0b;"></span><span>${b}</span></li>
+      `).join("");
+
+      document.getElementById("detail-careers").innerHTML = baseInfo.careers[lang].map(c => `<span class="career-chip" style="background:#fff;border:1px solid var(--border);">${c}</span>`).join("");
+      document.getElementById("detail-career-note").textContent = baseInfo.careerNote[lang];
+      document.getElementById("detail-travel").textContent = baseInfo.travel[lang];
+
+      document.getElementById("detail-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (!keepScroll) {
+        document.getElementById("detail-scroll-body").scrollTop = 0;
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detail-modal").classList.add("hidden");
+      restoreBodyScrollIfNoModal();
+    }
+
+    /**
+     * =========================================================================
+     * 7. OFFLINE HTML5 CANVAS HIGH-RES POSTER GENERATOR (900x1450 PNG)
+     * =========================================================================
+     */
+    function openResultPoster() {
+      if (!state.lastResult) return;
+      state.activePosterSource = { type: "result" };
+      document.getElementById("poster-modal-title").textContent = `${t("posterModalResult")} | ${state.lastResult.fullCode}`;
+      generatePosterToModal(state.lastResult, false);
+    }
+
+    function openPosterFromDetail() {
+      const item = ALL_64_TYPES.find(x => x.fullCode === state.activeDetailCode);
+      if (!item) return;
+      state.activePosterSource = { type: "detail", code: item.fullCode };
+
+      const letters = [item.baseCode[0], item.baseCode[1], item.baseCode[2], item.baseCode[3], item.aoCode, item.hcCode];
+      const dimResults = {};
+      DIMENSIONS.forEach((dim, idx) => {
+        const winner = letters[idx];
+        const isFirst = winner === dim.first;
+        dimResults[dim.key] = { ...dim, winner, firstPct: isFirst ? 76 : 24, secondPct: isFirst ? 24 : 76 };
+      });
+
+      const refData = {
+        fullCode: item.fullCode,
+        baseCode: item.baseCode,
+        aoCode: item.aoCode,
+        hcCode: item.hcCode,
+        mode: "ref",
+        dimResults
+      };
+
+      document.getElementById("poster-modal-title").textContent = `${t("posterModalRef")} | ${item.fullCode}`;
+      generatePosterToModal(refData, true);
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const isEn = state.lang === "en";
+      const tokens = isEn ? text.split(" ") : Array.from(text);
+      let line = "";
+      let currentY = y;
+      let linesDrawn = 0;
+
+      for (let i = 0; i < tokens.length; i++) {
+        const sep = isEn && line.length > 0 ? " " : "";
+        const testLine = line + sep + tokens[i];
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+          linesDrawn++;
+          if (linesDrawn >= maxLines) {
+            ctx.fillText(line.slice(0, -1) + "…", x, currentY);
+            return currentY + lineHeight;
+          }
+          ctx.fillText(line, x, currentY);
+          line = tokens[i];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, currentY);
+        currentY += lineHeight;
+      }
+      return currentY;
+    }
+
+    function generatePosterToModal(data, isReference) {
+      const lang = state.lang;
+      const canvas = document.getElementById("poster-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = 900;
+      const H = 1450;
+      const fontStack = '"Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+
+      const { fullCode, baseCode, aoCode, hcCode, mode, dimResults } = data;
+      const baseInfo = BASE_TYPES[baseCode];
+      const theme = GROUP_THEMES[baseInfo.group];
+      const fullTitle = getFullTitle(baseCode, aoCode, hcCode, lang);
+      const tags = getTypeTags(baseCode, aoCode, hcCode, lang);
+      const partners = getPartnerRecommendations(fullCode);
+      const modeLabel = isReference ? t("modeRefLabel") : (mode === "quick" ? t("modeQuickLabel") : t("modeFullLabel"));
+
+      // Background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, theme.canvasGrad[0]);
+      bgGrad.addColorStop(0.5, theme.canvasGrad[1]);
+      bgGrad.addColorStop(1, theme.canvasGrad[2]);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.beginPath();
+      ctx.arc(820, 120, 220, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(70, 1340, 240, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Header
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.font = `700 22px ${fontStack}`;
+      ctx.fillText(t("posterHeaderBrand"), 56, 70);
+
+      ctx.font = `600 18px ${fontStack}`;
+      const badgeText = `${theme.shortName[lang]} · ${modeLabel}`;
+      const badgeW = ctx.measureText(badgeText).width + 36;
+      drawRoundRect(ctx, W - 56 - badgeW, 42, badgeW, 40, 20);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(badgeText, W - 56 - badgeW + 18, 68);
+
+      // Code, title, quote
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 88px ${fontStack}`;
+      ctx.fillText(fullCode, 56, 182);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.font = `700 34px ${fontStack}`;
+      ctx.fillText(fullTitle, 56, 238);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.font = `500 22px ${fontStack}`;
+      drawWrappedText(ctx, baseInfo.quote[lang], 56, 286, W - 112, 32, 2);
+
+      // White card
+      const cardX = 44, cardY = 362, cardW = W - 88, cardH = 1005;
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+      ctx.shadowBlur = 36;
+      ctx.shadowOffsetY = 14;
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 36);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      const innerX = cardX + 42;
+      const innerW = cardW - 84;
+      let curY = cardY + 56;
+
+      // Spectrum
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `800 26px ${fontStack}`;
+      ctx.fillText(t("posterSpectrumTitle"), innerX, curY);
+
+      if (isReference) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = `500 17px ${fontStack}`;
+        ctx.textAlign = "right";
+        ctx.fillText(t("posterRefNote"), innerX + innerW, curY - 2);
+        ctx.textAlign = "left";
+      }
+
+      curY += 38;
+      DIMENSIONS.forEach(d => {
+        const r = dimResults[d.key];
+        const isFirstWin = r.winner === r.first;
+
+        ctx.font = `${isFirstWin ? "800" : "500"} 19px ${fontStack}`;
+        ctx.fillStyle = isFirstWin ? "#0f172a" : "#94a3b8";
+        ctx.fillText(`${d.firstLabel[lang]}  ${r.firstPct}%`, innerX, curY);
+
+        ctx.font = `600 16px ${fontStack}`;
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "center";
+        ctx.fillText(d.name[lang], innerX + innerW / 2, curY - 1);
+
+        ctx.font = `${!isFirstWin ? "800" : "500"} 19px ${fontStack}`;
+        ctx.fillStyle = !isFirstWin ? "#0f172a" : "#94a3b8";
+        ctx.textAlign = "right";
+        ctx.fillText(`${r.secondPct}%  ${d.secondLabel[lang]}`, innerX + innerW, curY);
+        ctx.textAlign = "left";
+
+        const barY = curY + 12, barH = 16;
+        drawRoundRect(ctx, innerX, barY, innerW, barH, 8);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fill();
+
+        const leftW = Math.max(12, Math.round((innerW * r.firstPct) / 100));
+        const rightW = innerW - leftW;
+
+        ctx.save();
+        drawRoundRect(ctx, innerX, barY, innerW, barH, 8);
+        ctx.clip();
+        ctx.fillStyle = isFirstWin ? d.hex : "#cbd5e1";
+        ctx.fillRect(innerX, barY, leftW - 2, barH);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(innerX + leftW - 2, barY, 4, barH);
+        ctx.fillStyle = !isFirstWin ? d.hex : "#cbd5e1";
+        ctx.fillRect(innerX + leftW + 2, barY, rightW - 2, barH);
+        ctx.restore();
+
+        curY += 62;
+      });
+
+      curY += 6;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(innerX, curY, innerW, 2);
+      curY += 38;
+
+      // Tags
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `800 23px ${fontStack}`;
+      ctx.fillText(t("posterTagsTitle"), innerX, curY);
+      curY += 18;
+
+      let pillX = innerX, pillY = curY;
+      ctx.font = `700 18px ${fontStack}`;
+      tags.forEach(tag => {
+        const text = `# ${tag}`;
+        const tw = ctx.measureText(text).width + 30;
+        if (pillX + tw > innerX + innerW) {
+          pillX = innerX;
+          pillY += 46;
+        }
+        drawRoundRect(ctx, pillX, pillY, tw, 36, 18);
+        ctx.fillStyle = theme.canvasSoftBg;
+        ctx.fill();
+        ctx.fillStyle = theme.canvasAccent;
+        ctx.fillText(text, pillX + 15, pillY + 24);
+        pillX += tw + 10;
+      });
+
+      curY = pillY + 72;
+
+      // 3 Partner Matches
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `800 23px ${fontStack}`;
+      ctx.fillText(t("posterPartnerTitle"), innerX, curY);
+      curY += 18;
+
+      const boxGap = 14;
+      const boxW = Math.floor((innerW - boxGap * 2) / 3);
+      const boxH = 124;
+
+      partners.forEach((p, idx) => {
+        const bx = innerX + idx * (boxW + boxGap);
+        drawRoundRect(ctx, bx, curY, boxW, boxH, 18);
+        ctx.fillStyle = "#fff1f2";
+        ctx.fill();
+        ctx.strokeStyle = "#fecdd3";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#be123c";
+        ctx.font = `700 15px ${fontStack}`;
+        ctx.fillText(`${p.badge[lang]} · ${p.score}%`, bx + 14, curY + 30);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText(p.code, bx + 14, curY + 68);
+
+        const pTitle = getFullTitle(p.item.baseCode, p.item.aoCode, p.item.hcCode, lang);
+        ctx.fillStyle = "#475569";
+        ctx.font = `600 15px ${fontStack}`;
+        const clipped = pTitle.length > 16 ? pTitle.slice(0, 15) + "…" : pTitle;
+        ctx.fillText(clipped, bx + 14, curY + 98);
+      });
+
+      curY += boxH + 42;
+
+      // Careers
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `800 23px ${fontStack}`;
+      ctx.fillText(t("posterCareerTitle"), innerX, curY);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = `600 20px ${fontStack}`;
+      const careerStr = baseInfo.careers[lang].slice(0, 4).join(" · ");
+      drawWrappedText(ctx, careerStr, innerX, curY + 34, innerW, 28, 2);
+
+      // Footer
+      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.font = `600 20px ${fontStack}`;
+      ctx.textAlign = "center";
+      ctx.fillText(t("posterFooter"), W / 2, H - 30);
+      ctx.textAlign = "left";
+
+      const dataUrl = canvas.toDataURL("image/png");
+      state.currentPosterDataUrl = dataUrl;
+      state.currentPosterFilename = `MBTI64_${fullCode}_${lang.toUpperCase()}.png`;
+
+      document.getElementById("poster-preview-img").src = dataUrl;
+      document.getElementById("poster-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function downloadCurrentPoster() {
+      if (!state.currentPosterDataUrl) return;
+      try {
+        const link = document.createElement("a");
+        link.href = state.currentPosterDataUrl;
+        link.download = state.currentPosterFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`${t("toastDownloading")} ${state.currentPosterFilename}`);
+      } catch (err) {
+        showToast(t("toastLongPress"));
+      }
+    }
+
+    function closePosterModal() {
+      document.getElementById("poster-modal").classList.add("hidden");
+      restoreBodyScrollIfNoModal();
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODALS, CLIPBOARD & TOAST HELPERS
+     * =========================================================================
+     */
+    function restoreBodyScrollIfNoModal() {
+      const anyOpen = ["detail-modal", "poster-modal", "pro-modal", "restart-modal"].some(
+        id => !document.getElementById(id).classList.contains("hidden")
+      );
+      if (!anyOpen) document.body.style.overflow = "";
+    }
+
+    function openRestartModal() {
+      document.getElementById("restart-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeRestartModal() {
+      state.pendingNavTarget = null;
+      document.getElementById("restart-modal").classList.add("hidden");
+      restoreBodyScrollIfNoModal();
+    }
+
+    function confirmRestart() {
+      const target = state.pendingNavTarget || "home";
+      closeRestartModal();
+      state.currentIndex = 0;
+      state.answers = {};
+      performNavigation(target);
+    }
+
+    function resetToHome() {
+      state.currentIndex = 0;
+      state.answers = {};
+      performNavigation("home");
+    }
+
+    function copyResultText() {
+      if (!state.lastResult) return;
+      const lang = state.lang;
+      const { fullCode, baseCode, aoCode, hcCode, dimResults } = state.lastResult;
+      const baseInfo = BASE_TYPES[baseCode];
+      const fullTitle = getFullTitle(baseCode, aoCode, hcCode, lang);
+      const partners = getPartnerRecommendations(fullCode);
+
+      const spectrumSummary = DIMENSIONS.map(d => {
+        const r = dimResults[d.key];
+        const winLabel = r.winner === d.first ? d.firstLabel[lang] : d.secondLabel[lang];
+        const winPct = r.winner === d.first ? r.firstPct : r.secondPct;
+        return `・${d.name[lang]}: ${winLabel} ${winPct}%`;
+      }).join("\n");
+
+      const partnerSummary = partners.map(p => `${p.code} (${p.badge[lang]} ${p.score}%)`).join(" / ");
+
+      const shareText = lang === "zh"
+        ? [
+            "【我的 MBTI 64型人格測試結果】",
+            `人格代碼：${fullCode}（${fullTitle}）`,
+            baseInfo.quote.zh,
+            "",
+            "📊 六大維度光譜：",
+            spectrumSummary,
+            "",
+            `💕 適合伴侶推薦：${partnerSummary}`,
+            `💼 推薦方向：${baseInfo.careers.zh.slice(0, 3).join("、")}`
+          ].join("\n")
+        : [
+            "[My MBTI 64-Type Personality Result]",
+            `Type: ${fullCode} (${fullTitle})`,
+            baseInfo.quote.en,
+            "",
+            "📊 6-Dimension Spectrum:",
+            spectrumSummary,
+            "",
+            `💕 Ideal Partners: ${partnerSummary}`,
+            `💼 Top Careers: ${baseInfo.careers.en.slice(0, 3).join(", ")}`
+          ].join("\n");
+
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = shareText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast(ok ? t("toastCopied") : t("toastCopyFail"));
+      } catch (err) {
+        showToast(t("toastCopyFail"));
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-message").textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    /**
+     * =========================================================================
+     * 9. PLAN B: WEB3FORMS LIVE SUBMISSION MODAL
+     * =========================================================================
+     */
+    function updateProPriceUI() {
+      const ctaLabel = document.getElementById("pro-cta-label");
+      if (ctaLabel) ctaLabel.textContent = `${t("proCtaBtnPrefix")} (${REPORT_PRICE_DISPLAY})`;
+
+      const modalPrice = document.getElementById("pro-modal-price");
+      if (modalPrice) modalPrice.textContent = REPORT_PRICE_DISPLAY;
+
+      const modalDesc = document.getElementById("pro-modal-desc");
+      if (modalDesc) modalDesc.textContent = t("proModalDescTpl").replace("{price}", REPORT_PRICE_DISPLAY);
+    }
+
+    function formatSixDimSummary(dimResults) {
+      return DIMENSIONS.map(d => {
+        const r = dimResults[d.key];
+        const winPct = r.winner === d.first ? r.firstPct : r.secondPct;
+        return `${r.winner} ${winPct}%`;
+      }).join(" / ");
+    }
+
+    function populateProAttachedBadge() {
+      if (!state.lastResult) return;
+      const { fullCode, baseCode, aoCode, hcCode, dimResults } = state.lastResult;
+      document.getElementById("pro-attached-code").textContent = fullCode;
+      document.getElementById("pro-attached-title").textContent = getFullTitle(baseCode, aoCode, hcCode, state.lang);
+      document.getElementById("pro-attached-spectrum").textContent = formatSixDimSummary(dimResults);
+    }
+
+    function openProModal() {
+      if (!state.lastResult) {
+        showToast(t("toastNeedTest"));
+        return;
+      }
+
+      populateProAttachedBadge();
+      updateProPriceUI();
+
+      document.getElementById("pro-form-container").classList.remove("hidden");
+      document.getElementById("pro-success-container").classList.add("hidden");
+      document.getElementById("pro-error-box").classList.add("hidden");
+      document.getElementById("pro-submit-btn").disabled = false;
+      document.getElementById("pro-submit-spinner").classList.add("hidden");
+      document.getElementById("pro-submit-text").textContent = t("proSubmitBtn");
+
+      document.getElementById("pro-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeProModal() {
+      document.getElementById("pro-modal").classList.add("hidden");
+      restoreBodyScrollIfNoModal();
+    }
+
+    async function submitProReservation(event) {
+      event.preventDefault();
+      if (!state.lastResult) return;
+
+      const emailInput = document.getElementById("pro-email");
+      const noteInput = document.getElementById("pro-note");
+      const errorBox = document.getElementById("pro-error-box");
+      const submitBtn = document.getElementById("pro-submit-btn");
+      const spinner = document.getElementById("pro-submit-spinner");
+      const submitText = document.getElementById("pro-submit-text");
+
+      const userEmail = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(userEmail)) {
+        errorBox.textContent = t("proErrEmail");
+        errorBox.classList.remove("hidden");
+        emailInput.focus();
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      spinner.classList.remove("hidden");
+      submitText.textContent = t("proSubmitting");
+
+      const { fullCode, baseCode, aoCode, hcCode, dimResults } = state.lastResult;
+      const title = getFullTitle(baseCode, aoCode, hcCode, state.lang);
+      const sixDimStr = formatSixDimSummary(dimResults);
+      const checkedFocus = document.querySelector('input[name="pro_focus"]:checked');
+      const focusTopic = checkedFocus ? checkedFocus.value : "All";
+      const userNote = noteInput.value.trim() || "(None)";
+
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `[MBTI 64型深度報告預約] ${fullCode} - ${userEmail}`,
+        from_name: "MBTI 64型人格測試系統",
+        email: userEmail,
+        personality_code: fullCode,
+        personality_title: title,
+        six_dimensions: sixDimStr,
+        focus_topic: focusTopic,
+        user_note: userNote,
+        language: state.lang
+      };
+
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          document.getElementById("pro-form-container").classList.add("hidden");
+          document.getElementById("pro-success-container").classList.remove("hidden");
+          document.getElementById("pro-success-desc").textContent = t("proSuccessDescTpl")
+            .replace("{code}", fullCode)
+            .replace("{email}", userEmail);
+        } else {
+          const msg = (data && data.message) ? `Web3Forms: ${data.message}` : t("proErrNetwork");
+          errorBox.textContent = msg;
+          errorBox.classList.remove("hidden");
+          submitBtn.disabled = false;
+          spinner.classList.add("hidden");
+          submitText.textContent = t("proSubmitBtn");
+        }
+      } catch (err) {
+        const isLocalFile = window.location.protocol === "file:";
+        errorBox.textContent = isLocalFile ? t("proErrFileProtocol") : t("proErrNetwork");
+        errorBox.classList.remove("hidden");
+        submitBtn.disabled = false;
+        spinner.classList.add("hidden");
+        submitText.textContent = t("proSubmitBtn");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
